@@ -19,7 +19,10 @@
  * Based on the original Project Scribe by UrbanCircles.
  *
  *  TODO:
- * - Unbidden Ink
+ * - Move many items from config.h to web interface and file so people can enter API
+ *   keys and use a pre-compiled firmware. Also allows them to configure
+ *   e.g. 1-10 printer names and their own MQTT server.
+ * - Unbidden Ink >> sort Pipedream
  * - FastLED support for LED strip
  * - Hardware button testing
  * - OTA flash capability
