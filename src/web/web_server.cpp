@@ -40,6 +40,7 @@ void setupWebServerRoutes(int maxChars)
 
     // Static file handlers
     server.serveStatic("/", LittleFS, "/html/index.html");
+    server.serveStatic("/settings", LittleFS, "/html/settings.html");
 
     // Generic static file serving from LittleFS
     server.serveStatic("/css/", LittleFS, "/css/");
@@ -70,6 +71,8 @@ void setupWebServerRoutes(int maxChars)
     server.on("/mqtt-send", HTTP_POST, handleMQTTSend);
     server.on("/unbiddenink-settings", HTTP_GET, handleUnbiddenInkSettingsGet);
     server.on("/unbiddenink-settings", HTTP_POST, handleUnbiddenInkSettingsPost);
+    server.on("/api/config", HTTP_GET, handleConfigGet);
+    server.on("/api/config", HTTP_POST, handleConfigPost);
 
     // Handle 404
     server.onNotFound(handleNotFound);

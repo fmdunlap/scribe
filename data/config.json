@@ -1,0 +1,51 @@
+{
+  "mqtt": {
+    "server": "a0829e28cf7842e9ba6f1e9830cdab3c.s1.eu.hivemq.cloud",
+    "port": 8883,
+    "username": "adammain",
+    "password": "wqk*uwv5KMX4cwd7pxy"
+  },
+  "printer": {
+    "heatingDots": 10,
+    "heatingTime": 150,
+    "heatingInterval": 250
+  },
+  "apis": {
+    "jokeAPI": "https://icanhazdadjoke.com/",
+    "quoteAPI": "https://zenquotes.io/api/random",
+    "triviaAPI": "https://the-trivia-api.com/api/questions?categories=general_knowledge&difficulty=medium&limit=1",
+    "betterStackToken": "EDCC9W5Byogu6jS7mf1iL2mr",
+    "betterStackEndpoint": "https://s1451477.eu-nbg-2.betterstackdata.com/",
+    "unbiddenInkApiToken": "8M8Qot@ajK!9y9_7ite7WH*eJGu*FsPDim.uh.y-fbCK9x_fh9BeAi3R*NGDChif",
+    "unbiddenInkApiEndpoint": "https://eo2t6oktjtgw69u.m.pipedream.net"
+  },
+  "logging": {
+    "level": 4,
+    "serialEnabled": true,
+    "fileEnabled": false,
+    "mqttEnabled": false,
+    "betterStackEnabled": false,
+    "mqttLogTopic": "scribe/log",
+    "logFileName": "/logs/scribe.log",
+    "maxLogFileSize": 100000
+  },
+  "rateLimiting": {
+    "minRequestInterval": 100,
+    "maxRequestsPerMinute": 60,
+    "rateLimitWindowMs": 60000
+  },
+  "validation": {
+    "maxCharacters": 1000,
+    "maxPromptCharacters": 500,
+    "maxControlCharPercent": 10,
+    "maxJsonPayloadSize": 8192,
+    "minJokeLength": 10
+  },
+  "unbiddenInk": {
+    "enabled": false,
+    "startHour": 10,
+    "endHour": 16,
+    "frequencyMinutes": 60,
+    "prompt": "Generate a short, encouraging motivational message to help me stay focused and positive. Keep it brief, uplifting, and practical."
+  }
+}

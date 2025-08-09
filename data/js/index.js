@@ -231,3 +231,10 @@ function updateCharacterCount(textareaId, counterId, defaultMaxLength = 1000) {
     }
   }
 }
+
+/**
+ * Navigate to settings page
+ */
+function goToSettings() {
+  window.location.href = '/html/settings.html';
+}

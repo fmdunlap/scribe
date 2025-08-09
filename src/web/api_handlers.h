@@ -41,4 +41,14 @@ void handleUnbiddenInkSettingsGet();
  */
 void handleUnbiddenInkSettingsPost();
 
+/**
+ * @brief Handle configuration GET request (read config.json)
+ */
+void handleConfigGet();
+
+/**
+ * @brief Handle configuration POST request (write config.json)
+ */
+void handleConfigPost();
+
 #endif // API_HANDLERS_H
