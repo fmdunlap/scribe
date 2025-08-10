@@ -62,6 +62,7 @@ void setupWebServerRoutes(int maxChars)
     server.on("/joke", HTTP_POST, handleJoke);
     server.on("/quote", HTTP_POST, handleQuote);
     server.on("/quiz", HTTP_POST, handleQuiz);
+    server.on("/poke", HTTP_POST, handlePoke);
     server.on("/unbidden-ink", HTTP_POST, handleUnbiddenInk);
 
     // API endpoints

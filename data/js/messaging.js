@@ -40,6 +40,8 @@ function getActionConfig(action) {
       return { colors: ['#8b5cf6', '#7c3aed', '#a78bfa'], name: 'Quote' }; // Purple
     case 'quiz':
       return { colors: ['#f59e0b', '#d97706', '#fbbf24'], name: 'Quiz' }; // Amber
+    case 'poke':
+      return { colors: ['#ec4899', '#be185d', '#f472b6'], name: 'Poke' }; // Pink
     case 'print-test':
       return { colors: ['#6b7280', '#4b5563', '#9ca3af'], name: 'Print Test' }; // Gray
     case 'scribe-message':
@@ -131,6 +133,9 @@ function sendQuickAction(action) {
       break;
     case 'quiz':
       contentEndpoint = '/quiz';
+      break;
+    case 'poke':
+      contentEndpoint = '/poke';
       break;
     case 'print-test':
       contentEndpoint = '/print-test';

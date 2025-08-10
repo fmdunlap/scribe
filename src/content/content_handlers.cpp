@@ -37,7 +37,8 @@ enum ContentType
     JOKE,
     QUOTE,
     QUIZ,
-    PRINT_TEST
+    PRINT_TEST,
+    POKE
 };
 
 /**
@@ -64,6 +65,9 @@ void handleContentGeneration(ContentType contentType)
         break;
     case PRINT_TEST:
         typeName = "print test";
+        break;
+    case POKE:
+        typeName = "poke";
         break;
     default:
         typeName = "unknown";
@@ -98,6 +102,9 @@ void handleContentGeneration(ContentType contentType)
         content = "TEST PRINT\n\n" + testContent + "\n\n";
     }
     break;
+    case POKE:
+        content = "POKE";
+        break;
     }
 
     if (content.length() > 0)
@@ -130,6 +137,7 @@ void handleJoke() { handleContentGeneration(JOKE); }
 void handleQuote() { handleContentGeneration(QUOTE); }
 void handleQuiz() { handleContentGeneration(QUIZ); }
 void handlePrintTest() { handleContentGeneration(PRINT_TEST); }
+void handlePoke() { handleContentGeneration(POKE); }
 
 void handleUnbiddenInk()
 {

@@ -101,12 +101,9 @@ struct ButtonConfig
 static const ButtonConfig hardwareButtons[] = {
     // GPIO, Short Press Endpoint, Long Press Endpoint (use "" for no long press action)
     {5, "/joke", "/test-print"}, // GPIO 5 -> joke (short press), test print (long press)
-    {6, "/riddle", ""},          // GPIO 6 -> riddle (short press only)
+    {6, "/poke", "/riddle"},     // GPIO 6 -> poke (short press), riddle (long press)
     {7, "/quote", ""},           // GPIO 7 -> quote (short press only)
     {8, "/quiz", ""},            // GPIO 8 -> quiz (short press only)
-    // Examples with long press:
-    // {9, "/print-test", "/quote"},  // GPIO 9 -> test print (short), quote (long)
-    // {10, "/custom", "/status"},    // GPIO 10 -> custom (short), status (long)
 };
 
 static const int numHardwareButtons = sizeof(hardwareButtons) / sizeof(hardwareButtons[0]);
