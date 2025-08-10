@@ -42,6 +42,11 @@ void handleQuote();
 void handleQuiz();
 
 /**
+ * @brief Handle poke content generation request
+ */
+void handlePoke();
+
+/**
  * @brief Handle Unbidden Ink content generation request
  */
 void handleUnbiddenInk();
