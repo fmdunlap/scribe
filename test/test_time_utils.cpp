@@ -20,13 +20,19 @@ void test_formatted_datetime()
 
 void test_custom_date_formatting()
 {
-    // Test formatCustomDate function
+    // Test formatCustomDate function with simple input
+    // Note: This might be slow if it triggers NTP sync, but should only happen once
+    Serial.println("Testing date formatting (may take time if NTP sync is needed)...");
+
     String result = formatCustomDate("2025-01-01");
     TEST_ASSERT_TRUE(result.length() > 0);
 
-    // Test with empty string
+    // Test with empty string - should handle gracefully and not hang
+    Serial.println("Testing empty date string...");
     result = formatCustomDate("");
-    // Should handle empty input gracefully
+    TEST_ASSERT_TRUE(result.length() > 0); // Should return current time
+
+    Serial.println("Date formatting tests completed");
 }
 
 void test_timezone_setup()

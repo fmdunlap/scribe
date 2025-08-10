@@ -244,7 +244,7 @@ def upload_filesystem_and_firmware(source, target, env):
 
     # Step 3: Upload filesystem
     print("📁 Uploading filesystem...")
-    fs_result = env.Execute("pio run --target uploadfs")
+    fs_result = env.Execute("pio run --environment main --target uploadfs")
     if fs_result != 0:
         print("❌ Filesystem upload failed!")
         env.Exit(1)
@@ -257,7 +257,7 @@ def upload_filesystem_and_firmware(source, target, env):
 
     # Step 4: Upload firmware
     print("💾 Uploading firmware...")
-    fw_result = env.Execute("pio run --target upload")
+    fw_result = env.Execute("pio run --environment main --target upload")
     if fw_result != 0:
         print("❌ Firmware upload failed!")
         env.Exit(1)
@@ -267,9 +267,9 @@ def upload_filesystem_and_firmware(source, target, env):
 
 # Add custom target
 env.AddCustomTarget(  # pylint: disable=undefined-variable
-    name="upload_all",
+    name="upload_main",
     dependencies=None,
     actions=[upload_filesystem_and_firmware],
-    title="Setup + Build CSS + Upload FS + Firmware",
+    title="Python, CSS, Upload FS, Build & Upload Firmware",
     description="Setup Python environment, build Tailwind CSS, then upload filesystem and firmware with ESP32 reset",
 )
