@@ -72,6 +72,46 @@ void setupWebServerRoutes(int maxChars)
     server.on("/unbiddenink-settings", HTTP_GET, handleUnbiddenInkSettingsGet);
     server.on("/unbiddenink-settings", HTTP_POST, handleUnbiddenInkSettingsPost);
 
+    // Debug endpoint to list LittleFS contents
+    server.on("/debug/filesystem", HTTP_GET, []() {
+        String output = "LittleFS Debug:\n\nTotal space: " + String(LittleFS.totalBytes()) + " bytes\n";
+        output += "Used space: " + String(LittleFS.usedBytes()) + " bytes\n";
+        output += "Free space: " + String(LittleFS.totalBytes() - LittleFS.usedBytes()) + " bytes\n\n";
+        output += "Files:\n";
+        
+        File root = LittleFS.open("/");
+        if (!root || !root.isDirectory()) {
+            output += "Failed to open root directory\n";
+        } else {
+            listDirectory(root, output, 0);
+        }
+        
+        server.send(200, "text/plain", output);
+    });
+
     // Handle 404
     server.onNotFound(handleNotFound);
+}
+
+// Helper function to recursively list directory contents
+void listDirectory(File dir, String &output, int level) {
+    while (true) {
+        File entry = dir.openNextFile();
+        if (!entry) {
+            break;
+        }
+        
+        // Add indentation
+        for (int i = 0; i < level; i++) {
+            output += "  ";
+        }
+        
+        if (entry.isDirectory()) {
+            output += "[DIR] " + String(entry.name()) + "/\n";
+            listDirectory(entry, output, level + 1);
+        } else {
+            output += "[FILE] " + String(entry.name()) + " (" + String(entry.size()) + " bytes)\n";
+        }
+        entry.close();
+    }
 }
