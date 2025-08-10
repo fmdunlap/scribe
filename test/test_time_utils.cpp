@@ -33,20 +33,21 @@ void test_timezone_setup()
 {
     // Test timezone setup with real hardware and WiFi connectivity
     Serial.println("Testing setupTimezone() with real hardware...");
-    
+
     // Call the actual timezone setup function
     setupTimezone();
-    
+
     // Test that timezone was set up (even if NTP sync failed, timezone should be configured)
     String currentTime = getFormattedDateTime();
     TEST_ASSERT_TRUE(currentTime.length() > 0);
-    
+
     // Test that we can format dates after timezone setup
     String customDate = formatCustomDate("2025-01-01");
     TEST_ASSERT_TRUE(customDate.length() > 0);
-    
+
     Serial.printf("Timezone setup test passed - current time: %s\n", currentTime.c_str());
-}void test_millis_basic()
+}
+void test_millis_basic()
 {
     // Test basic Arduino millis() function works
     unsigned long start = millis();

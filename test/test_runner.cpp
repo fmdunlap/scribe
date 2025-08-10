@@ -12,7 +12,7 @@ extern void run_character_mapping_tests();
 extern void run_config_validation_tests();
 extern void run_web_validation_tests();
 extern void run_time_utils_tests();
-extern void run_endpoint_integration_simple_tests();
+extern void run_endpoint_integration_tests();
 
 void setUp(void)
 {
@@ -47,7 +47,7 @@ void setup()
     run_time_utils_tests();
 
     Serial.println("=== Running Endpoint Integration Tests ===");
-    run_endpoint_integration_simple_tests();
+    run_endpoint_integration_tests();
 
     UNITY_END();
 }
