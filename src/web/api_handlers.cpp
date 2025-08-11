@@ -308,8 +308,7 @@ void handleMQTTSend()
 
     // Create the MQTT payload as JSON with proper escaping
     DynamicJsonDocument payloadDoc(4096);
-    payloadDoc["message"] = message;            // ArduinoJson handles escaping automatically
-    payloadDoc["sender"] = String(deviceOwner); // Include sender info for "from XXX" display
+    payloadDoc["message"] = message; // ArduinoJson handles escaping automatically
 
     String payload;
     serializeJson(payloadDoc, payload);

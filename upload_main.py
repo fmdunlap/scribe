@@ -369,6 +369,6 @@ env.AddCustomTarget(  # pylint: disable=undefined-variable
     name="upload_main",
     dependencies=None,
     actions=[upload_filesystem_and_firmware],
-    title="Python, CSS, Upload FS, Build & Upload Firmware",
-    description="Setup Python environment, build Tailwind CSS, then upload filesystem and firmware with ESP32 reset",
+    title="Python, CSS, Upload FS, Build & Upload Firmware, Monitor",
+    description="Setup Python environment, build Tailwind CSS, then upload filesystem and firmware with ESP32 reset, then monitor",
 )
