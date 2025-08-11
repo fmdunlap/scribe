@@ -5,7 +5,6 @@
 
 // Network status variables
 unsigned long lastReconnectAttempt = 0;
-const unsigned long reconnectInterval = 30000; // 30 seconds
 
 // === Configuration Validation ===
 void validateConfig()

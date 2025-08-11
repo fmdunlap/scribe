@@ -460,7 +460,7 @@ void handleConfigPost()
         return;
     }
 
-    if (enabled && (!unbiddenInk.containsKey("prompt") || String(unbiddenInk["prompt"]).length() == 0))
+    if (enabled && (!unbiddenInk.containsKey("prompt") || String((const char*)unbiddenInk["prompt"]).length() == 0))
     {
         sendValidationError(ValidationResult(false, "Prompt required when Unbidden Ink is enabled"));
         return;
