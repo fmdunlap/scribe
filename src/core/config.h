@@ -144,8 +144,8 @@ static const char *betterStackEndpoint = "https://s1451477.eu-nbg-2.betterstackd
 
 // Unbidden Ink (Pipedream) API configuration
 extern const bool enableUnbiddenInk;          // Enable/disable Unbidden Ink feature
-extern const char *unbiddenInkApiToken;       // Pipedream API token (Bearer prefix added automatically)
-extern const char *unbiddenInkApiEndpoint;    // Pipedream Unbidden Ink API URL
+extern const char *unbiddenInkApiToken;       // ChatGPT API token
+extern const char *unbiddenInkApiEndpoint;    // ChatGPT API URL
 extern const int unbiddenInkStartHour;        // Working hours start (24-hour format)
 extern const int unbiddenInkEndHour;          // Working hours end (24-hour format)
 extern const int unbiddenInkFrequencyMinutes; // Send 1 message in every X minute window

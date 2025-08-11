@@ -23,8 +23,8 @@
 
 // Unbidden Ink (Pipedream) API configuration
 const bool enableUnbiddenInk = true;                                                                  // Enable/disable Unbidden Ink feature
-const char *unbiddenInkApiToken = "8M8Qot@ajK!9y9_7ite7WH*eJGu*FsPDim.uh.y-fbCK9x_fh9BeAi3R*NGDChif"; // Pipedream API token (Bearer prefix added automatically)
-const char *unbiddenInkApiEndpoint = "https://eo2t6oktjtgw69u.m.pipedream.net";                       // Pipedream Unbidden Ink API URL
+const char *unbiddenInkApiToken = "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"; // ChatGPT API token
+const char *unbiddenInkApiEndpoint = "https://api.openai.com/v1/chat/completions";                       // ChatGPT API URL
 const int unbiddenInkStartHour = 10;                                                                  // Working hours start (24-hour format)
 const int unbiddenInkEndHour = 16;                                                                    // Working hours end (24-hour format)
 const int unbiddenInkFrequencyMinutes = 60;                                                           // Frequency in minutes between Unbidden Ink messages
