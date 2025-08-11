@@ -3,7 +3,7 @@
 .vscode/
 
 # Configuration with sensitive data
-src/config.h
+src/core/config.h
 
 # Build artifacts
 *.bin
