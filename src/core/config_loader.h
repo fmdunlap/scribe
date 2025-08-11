@@ -21,41 +21,17 @@ struct RuntimeConfig {
     String mqttUsername;
     String mqttPassword;
     
-    // Printer Configuration
-    int heatingDots;
-    int heatingTime;
-    int heatingInterval;
-    
     // API Configuration
     String jokeAPI;
     String quoteAPI;
     String triviaAPI;
     String betterStackToken;
     String betterStackEndpoint;
-    String unbiddenInkApiToken;
-    String unbiddenInkApiEndpoint;
+    String chatgptApiToken;
+    String chatgptApiEndpoint;
     
-    // Logging Configuration
-    int logLevel;
-    bool serialEnabled;
-    bool fileEnabled;
-    bool mqttEnabled;
-    bool betterStackEnabled;
-    String mqttLogTopic;
-    String logFileName;
-    size_t maxLogFileSize;
-    
-    // Rate Limiting Configuration
-    unsigned long minRequestInterval;
-    unsigned long maxRequestsPerMinute;
-    unsigned long rateLimitWindowMs;
-    
-    // Validation Configuration
+    // Validation Configuration (only user-configurable parts)
     int maxCharacters;
-    int maxPromptCharacters;
-    int maxControlCharPercent;
-    int maxJsonPayloadSize;
-    int minJokeLength;
     
     // Unbidden Ink Configuration
     bool unbiddenInkEnabled;

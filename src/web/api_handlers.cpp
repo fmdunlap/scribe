@@ -139,32 +139,10 @@ void handleStatus()
 
     // Configuration health
     JsonObject config = doc.createNestedObject("configuration");
-    bool fileExists = LittleFS.exists("/unbidden_ink_settings.json");
-    config["unbidden_ink_settings_file_exists"] = fileExists;
 
     // Add message configuration limits
     config["max_message_chars"] = maxCharacters;
     config["max_prompt_chars"] = maxPromptCharacters;
-
-    if (fileExists)
-    {
-        File file = LittleFS.open("/unbidden_ink_settings.json", "r");
-        if (file)
-        {
-            config["unbidden_ink_settings_file_size"] = file.size();
-
-            // Read and include actual file contents
-            String fileContents = file.readString();
-            config["unbidden_ink_settings_file_contents"] = fileContents;
-
-            file.close();
-        }
-        else
-        {
-            // File exists but can't be opened - indicate error
-            config["unbidden_ink_settings_file_error"] = "File exists but cannot be opened";
-        }
-    }
 
     // Hardware buttons configuration
     JsonObject buttons = doc.createNestedObject("hardware_buttons");
@@ -326,187 +304,6 @@ void handleMQTTSend()
     }
 }
 
-void handleUnbiddenInkSettingsGet()
-{
-    // Check rate limiting
-    if (isRateLimited())
-    {
-        DynamicJsonDocument errorResponse(256);
-        errorResponse["success"] = false;
-        errorResponse["error"] = getRateLimitReason();
-
-        String errorString;
-        serializeJson(errorResponse, errorString);
-        server.send(429, "application/json", errorString);
-        return;
-    }
-
-    DynamicJsonDocument doc(1024); // Increased size for prompt field
-
-    // Read current settings from config or LittleFS
-    File settingsFile = LittleFS.open("/unbidden_ink_settings.json", "r");
-    if (settingsFile)
-    {
-        DeserializationError error = deserializeJson(doc, settingsFile);
-        settingsFile.close();
-
-        if (error)
-        {
-            LOG_WARNING("WEB", "Failed to parse Unbidden Ink settings file: %s", error.c_str());
-            // Fall back to defaults
-        }
-    }
-
-    // Set defaults if file doesn't exist or parsing failed
-    if (!doc.containsKey("enabled"))
-    {
-        doc["enabled"] = enableUnbiddenInk;
-        doc["prompt"] = getUnbiddenInkPrompt();
-        doc["startHour"] = unbiddenInkStartHour;
-        doc["endHour"] = unbiddenInkEndHour;
-        doc["frequencyMinutes"] = unbiddenInkFrequencyMinutes;
-    }
-
-    String response;
-    serializeJson(doc, response);
-    server.send(200, "application/json", response);
-}
-
-void handleUnbiddenInkSettingsPost()
-{
-    // Check rate limiting
-    if (isRateLimited())
-    {
-        DynamicJsonDocument errorResponse(256);
-        errorResponse["success"] = false;
-        errorResponse["error"] = getRateLimitReason();
-
-        String errorString;
-        serializeJson(errorResponse, errorString);
-        server.send(429, "application/json", errorString);
-        return;
-    }
-
-    // Get and validate JSON body
-    String body = server.arg("plain");
-    if (body.length() == 0)
-    {
-        sendValidationError(ValidationResult(false, "No JSON body provided"));
-        return;
-    }
-
-    // Parse JSON
-    DynamicJsonDocument doc(1024); // Increased size for prompt field
-    DeserializationError error = deserializeJson(doc, body);
-    if (error)
-    {
-        sendValidationError(ValidationResult(false, "Invalid JSON format: " + String(error.c_str())));
-        return;
-    }
-
-    // Validate required fields
-    if (!doc.containsKey("enabled") || !doc.containsKey("startHour") ||
-        !doc.containsKey("endHour") || !doc.containsKey("frequencyMinutes"))
-    {
-        sendValidationError(ValidationResult(false, "Missing required fields"));
-        return;
-    }
-
-    // Validate field types and ranges
-    if (!doc["enabled"].is<bool>())
-    {
-        sendValidationError(ValidationResult(false, "enabled must be boolean"));
-        return;
-    }
-
-    int startHour = doc["startHour"];
-    int endHour = doc["endHour"];
-    int frequency = doc["frequencyMinutes"];
-
-    if (startHour < 0 || startHour > 23 || endHour < 0 || endHour > 23)
-    {
-        sendValidationError(ValidationResult(false, "Hours must be between 0 and 23"));
-        return;
-    }
-
-    if (startHour >= endHour)
-    {
-        sendValidationError(ValidationResult(false, "Start hour must be before end hour"));
-        return;
-    }
-
-    if (frequency < 15 || frequency > 480)
-    {
-        sendValidationError(ValidationResult(false, "Frequency must be between 15 minutes and 8 hours"));
-        return;
-    }
-
-    // If enabled, validate prompt
-    if (doc["enabled"].as<bool>())
-    {
-        if (!doc.containsKey("prompt"))
-        {
-            sendValidationError(ValidationResult(false, "Prompt required when enabled"));
-            return;
-        }
-
-        String prompt = doc["prompt"];
-
-        if (prompt.length() == 0)
-        {
-            sendValidationError(ValidationResult(false, "Prompt cannot be empty when enabled"));
-            return;
-        }
-
-        if (prompt.length() > maxPromptCharacters)
-        {
-            sendValidationError(ValidationResult(false, "Prompt must be less than " + String(maxPromptCharacters) + " characters"));
-            return;
-        }
-    }
-
-    // Save settings to LittleFS
-    File settingsFile = LittleFS.open("/unbidden_ink_settings.json", "w");
-    if (!settingsFile)
-    {
-        LOG_ERROR("WEB", "Failed to open Unbidden Ink settings file for writing");
-
-        // Return JSON error response
-        DynamicJsonDocument errorResponse(256);
-        errorResponse["success"] = false;
-        errorResponse["error"] = "Failed to save settings";
-
-        String errorString;
-        serializeJson(errorResponse, errorString);
-        server.send(500, "application/json", errorString);
-        return;
-    }
-
-    serializeJson(doc, settingsFile);
-    settingsFile.close();
-
-    LOG_VERBOSE("WEB", "Unbidden Ink settings saved successfully");
-
-    // Reload settings to update the runtime configuration
-    loadUnbiddenInkSettings();
-
-    // If Unbidden Ink was just enabled, schedule the next message
-    if (doc["enabled"].as<bool>())
-    {
-        scheduleNextUnbiddenInk();
-        LOG_NOTICE("UNBIDDENINK", "Unbidden Ink enabled and next message scheduled");
-    }
-
-    // Return JSON response
-    DynamicJsonDocument response(256);
-    response["success"] = true;
-    response["message"] = "Settings saved successfully";
-
-    String responseString;
-    serializeJson(response, responseString);
-    server.send(200, "application/json", responseString);
-}
-
 void handleConfigGet()
 {
     // Check rate limiting
@@ -579,8 +376,8 @@ void handleConfigPost()
     }
 
     // Validate required top-level sections exist
-    const char* requiredSections[] = {"mqtt", "printer", "apis", "logging", "rateLimiting", "validation", "unbiddenInk"};
-    for (int i = 0; i < 7; i++)
+    const char* requiredSections[] = {"mqtt", "apis", "validation", "unbiddenInk"};
+    for (int i = 0; i < 4; i++)
     {
         if (!doc.containsKey(requiredSections[i]))
         {
@@ -605,72 +402,26 @@ void handleConfigPost()
         return;
     }
 
-    // Validate printer configuration
-    JsonObject printer = doc["printer"];
-    if (!printer.containsKey("heatingDots") || !printer.containsKey("heatingTime") || 
-        !printer.containsKey("heatingInterval"))
+    // Validate APIs configuration
+    JsonObject apis = doc["apis"];
+    if (!apis.containsKey("chatgptApiToken") || !apis.containsKey("chatgptApiEndpoint"))
     {
-        sendValidationError(ValidationResult(false, "Missing required printer configuration fields"));
+        sendValidationError(ValidationResult(false, "Missing required ChatGPT API configuration fields"));
         return;
     }
 
-    int heatingDots = printer["heatingDots"];
-    int heatingTime = printer["heatingTime"];
-    int heatingInterval = printer["heatingInterval"];
-
-    if (heatingDots < 1 || heatingDots > 20)
-    {
-        sendValidationError(ValidationResult(false, "Heating dots must be between 1 and 20"));
-        return;
-    }
-
-    if (heatingTime < 50 || heatingTime > 300)
-    {
-        sendValidationError(ValidationResult(false, "Heating time must be between 50 and 300 ms"));
-        return;
-    }
-
-    if (heatingInterval < 100 || heatingInterval > 500)
-    {
-        sendValidationError(ValidationResult(false, "Heating interval must be between 100 and 500 ms"));
-        return;
-    }
-
-    // Validate logging configuration
-    JsonObject logging = doc["logging"];
-    if (!logging.containsKey("level"))
-    {
-        sendValidationError(ValidationResult(false, "Missing required logging level"));
-        return;
-    }
-
-    int logLevel = logging["level"];
-    if (logLevel < 0 || logLevel > 6)
-    {
-        sendValidationError(ValidationResult(false, "Log level must be between 0 and 6"));
-        return;
-    }
-
-    // Validate validation configuration
+    // Validate validation configuration (only maxCharacters)
     JsonObject validation = doc["validation"];
-    if (!validation.containsKey("maxCharacters") || !validation.containsKey("maxPromptCharacters"))
+    if (!validation.containsKey("maxCharacters"))
     {
-        sendValidationError(ValidationResult(false, "Missing required validation configuration fields"));
+        sendValidationError(ValidationResult(false, "Missing required maxCharacters field"));
         return;
     }
 
     int maxChars = validation["maxCharacters"];
-    int maxPromptChars = validation["maxPromptCharacters"];
-
     if (maxChars < 100 || maxChars > 5000)
     {
         sendValidationError(ValidationResult(false, "Max characters must be between 100 and 5000"));
-        return;
-    }
-
-    if (maxPromptChars < 50 || maxPromptChars > 2000)
-    {
-        sendValidationError(ValidationResult(false, "Max prompt characters must be between 50 and 2000"));
         return;
     }
 

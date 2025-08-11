@@ -69,8 +69,6 @@ void setupWebServerRoutes(int maxChars)
     server.on("/status", HTTP_GET, handleStatus);
     server.on("/buttons", HTTP_GET, handleButtons);
     server.on("/mqtt-send", HTTP_POST, handleMQTTSend);
-    server.on("/unbiddenink-settings", HTTP_GET, handleUnbiddenInkSettingsGet);
-    server.on("/unbiddenink-settings", HTTP_POST, handleUnbiddenInkSettingsPost);
     server.on("/api/config", HTTP_GET, handleConfigGet);
     server.on("/api/config", HTTP_POST, handleConfigPost);
 

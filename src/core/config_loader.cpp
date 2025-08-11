@@ -52,12 +52,6 @@ bool loadRuntimeConfig() {
     g_runtimeConfig.mqttUsername = mqtt["username"] | mqttUsername;
     g_runtimeConfig.mqttPassword = mqtt["password"] | mqttPassword;
     
-    // Load printer configuration
-    JsonObject printer = doc["printer"];
-    g_runtimeConfig.heatingDots = printer["heatingDots"] | heatingDots;
-    g_runtimeConfig.heatingTime = printer["heatingTime"] | heatingTime;
-    g_runtimeConfig.heatingInterval = printer["heatingInterval"] | heatingInterval;
-    
     // Load API configuration
     JsonObject apis = doc["apis"];
     g_runtimeConfig.jokeAPI = apis["jokeAPI"] | jokeAPI;
@@ -65,33 +59,12 @@ bool loadRuntimeConfig() {
     g_runtimeConfig.triviaAPI = apis["triviaAPI"] | triviaAPI;
     g_runtimeConfig.betterStackToken = apis["betterStackToken"] | betterStackToken;
     g_runtimeConfig.betterStackEndpoint = apis["betterStackEndpoint"] | betterStackEndpoint;
-    g_runtimeConfig.unbiddenInkApiToken = apis["unbiddenInkApiToken"] | unbiddenInkApiToken;
-    g_runtimeConfig.unbiddenInkApiEndpoint = apis["unbiddenInkApiEndpoint"] | unbiddenInkApiEndpoint;
+    g_runtimeConfig.chatgptApiToken = apis["chatgptApiToken"] | unbiddenInkApiToken;
+    g_runtimeConfig.chatgptApiEndpoint = apis["chatgptApiEndpoint"] | unbiddenInkApiEndpoint;
     
-    // Load logging configuration
-    JsonObject logging = doc["logging"];
-    g_runtimeConfig.logLevel = logging["level"] | logLevel;
-    g_runtimeConfig.serialEnabled = logging["serialEnabled"] | enableSerialLogging;
-    g_runtimeConfig.fileEnabled = logging["fileEnabled"] | enableFileLogging;
-    g_runtimeConfig.mqttEnabled = logging["mqttEnabled"] | enableMQTTLogging;
-    g_runtimeConfig.betterStackEnabled = logging["betterStackEnabled"] | enableBetterStackLogging;
-    g_runtimeConfig.mqttLogTopic = logging["mqttLogTopic"] | mqttLogTopic;
-    g_runtimeConfig.logFileName = logging["logFileName"] | logFileName;
-    g_runtimeConfig.maxLogFileSize = logging["maxLogFileSize"] | maxLogFileSize;
-    
-    // Load rate limiting configuration
-    JsonObject rateLimiting = doc["rateLimiting"];
-    g_runtimeConfig.minRequestInterval = rateLimiting["minRequestInterval"] | minRequestInterval;
-    g_runtimeConfig.maxRequestsPerMinute = rateLimiting["maxRequestsPerMinute"] | maxRequestsPerMinute;
-    g_runtimeConfig.rateLimitWindowMs = rateLimiting["rateLimitWindowMs"] | rateLimitWindowMs;
-    
-    // Load validation configuration
+    // Load validation configuration (only maxCharacters)
     JsonObject validation = doc["validation"];
     g_runtimeConfig.maxCharacters = validation["maxCharacters"] | maxCharacters;
-    g_runtimeConfig.maxPromptCharacters = validation["maxPromptCharacters"] | maxPromptCharacters;
-    g_runtimeConfig.maxControlCharPercent = validation["maxControlCharPercent"] | maxControlCharPercent;
-    g_runtimeConfig.maxJsonPayloadSize = validation["maxJsonPayloadSize"] | maxJsonPayloadSize;
-    g_runtimeConfig.minJokeLength = validation["minJokeLength"] | minJokeLength;
     
     // Load Unbidden Ink configuration
     JsonObject unbiddenInk = doc["unbiddenInk"];
@@ -113,36 +86,15 @@ void loadDefaultConfig() {
     g_runtimeConfig.mqttUsername = mqttUsername;
     g_runtimeConfig.mqttPassword = mqttPassword;
     
-    g_runtimeConfig.heatingDots = heatingDots;
-    g_runtimeConfig.heatingTime = heatingTime;
-    g_runtimeConfig.heatingInterval = heatingInterval;
-    
     g_runtimeConfig.jokeAPI = jokeAPI;
     g_runtimeConfig.quoteAPI = quoteAPI;
     g_runtimeConfig.triviaAPI = triviaAPI;
     g_runtimeConfig.betterStackToken = betterStackToken;
     g_runtimeConfig.betterStackEndpoint = betterStackEndpoint;
-    g_runtimeConfig.unbiddenInkApiToken = unbiddenInkApiToken;
-    g_runtimeConfig.unbiddenInkApiEndpoint = unbiddenInkApiEndpoint;
-    
-    g_runtimeConfig.logLevel = logLevel;
-    g_runtimeConfig.serialEnabled = enableSerialLogging;
-    g_runtimeConfig.fileEnabled = enableFileLogging;
-    g_runtimeConfig.mqttEnabled = enableMQTTLogging;
-    g_runtimeConfig.betterStackEnabled = enableBetterStackLogging;
-    g_runtimeConfig.mqttLogTopic = mqttLogTopic;
-    g_runtimeConfig.logFileName = logFileName;
-    g_runtimeConfig.maxLogFileSize = maxLogFileSize;
-    
-    g_runtimeConfig.minRequestInterval = minRequestInterval;
-    g_runtimeConfig.maxRequestsPerMinute = maxRequestsPerMinute;
-    g_runtimeConfig.rateLimitWindowMs = rateLimitWindowMs;
+    g_runtimeConfig.chatgptApiToken = unbiddenInkApiToken;
+    g_runtimeConfig.chatgptApiEndpoint = unbiddenInkApiEndpoint;
     
     g_runtimeConfig.maxCharacters = maxCharacters;
-    g_runtimeConfig.maxPromptCharacters = maxPromptCharacters;
-    g_runtimeConfig.maxControlCharPercent = maxControlCharPercent;
-    g_runtimeConfig.maxJsonPayloadSize = maxJsonPayloadSize;
-    g_runtimeConfig.minJokeLength = minJokeLength;
     
     g_runtimeConfig.unbiddenInkEnabled = enableUnbiddenInk;
     g_runtimeConfig.unbiddenInkStartHour = unbiddenInkStartHour;
@@ -200,12 +152,6 @@ bool createDefaultConfigFile() {
     mqtt["username"] = mqttUsername;
     mqtt["password"] = mqttPassword;
     
-    // Printer Configuration
-    JsonObject printer = doc.createNestedObject("printer");
-    printer["heatingDots"] = heatingDots;
-    printer["heatingTime"] = heatingTime;
-    printer["heatingInterval"] = heatingInterval;
-    
     // API Configuration
     JsonObject apis = doc.createNestedObject("apis");
     apis["jokeAPI"] = jokeAPI;
@@ -213,33 +159,12 @@ bool createDefaultConfigFile() {
     apis["triviaAPI"] = triviaAPI;
     apis["betterStackToken"] = betterStackToken;
     apis["betterStackEndpoint"] = betterStackEndpoint;
-    apis["unbiddenInkApiToken"] = unbiddenInkApiToken;
-    apis["unbiddenInkApiEndpoint"] = unbiddenInkApiEndpoint;
+    apis["chatgptApiToken"] = unbiddenInkApiToken;
+    apis["chatgptApiEndpoint"] = unbiddenInkApiEndpoint;
     
-    // Logging Configuration
-    JsonObject logging = doc.createNestedObject("logging");
-    logging["level"] = logLevel;
-    logging["serialEnabled"] = enableSerialLogging;
-    logging["fileEnabled"] = enableFileLogging;
-    logging["mqttEnabled"] = enableMQTTLogging;
-    logging["betterStackEnabled"] = enableBetterStackLogging;
-    logging["mqttLogTopic"] = mqttLogTopic;
-    logging["logFileName"] = logFileName;
-    logging["maxLogFileSize"] = maxLogFileSize;
-    
-    // Rate Limiting Configuration
-    JsonObject rateLimiting = doc.createNestedObject("rateLimiting");
-    rateLimiting["minRequestInterval"] = minRequestInterval;
-    rateLimiting["maxRequestsPerMinute"] = maxRequestsPerMinute;
-    rateLimiting["rateLimitWindowMs"] = rateLimitWindowMs;
-    
-    // Validation Configuration
+    // Validation Configuration (only maxCharacters)
     JsonObject validation = doc.createNestedObject("validation");
     validation["maxCharacters"] = maxCharacters;
-    validation["maxPromptCharacters"] = maxPromptCharacters;
-    validation["maxControlCharPercent"] = maxControlCharPercent;
-    validation["maxJsonPayloadSize"] = maxJsonPayloadSize;
-    validation["minJokeLength"] = minJokeLength;
     
     // Unbidden Ink Configuration
     JsonObject unbiddenInk = doc.createNestedObject("unbiddenInk");

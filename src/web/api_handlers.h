@@ -32,16 +32,6 @@ void handleButtons();
 void handleMQTTSend();
 
 /**
- * @brief Handle Unbidden Ink settings GET request
- */
-void handleUnbiddenInkSettingsGet();
-
-/**
- * @brief Handle Unbidden Ink settings POST request
- */
-void handleUnbiddenInkSettingsPost();
-
-/**
  * @brief Handle configuration GET request (read config.json)
  */
 void handleConfigGet();
