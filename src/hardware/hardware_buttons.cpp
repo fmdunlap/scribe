@@ -2,6 +2,7 @@
 #include "../web/web_server.h"
 #include "printer.h"
 #include "../content/content_handlers.h"
+#include "../core/config_loader.h"
 #include <ArduinoJson.h>
 #include <esp_task_wdt.h>
 
@@ -15,11 +16,11 @@ void initializeHardwareButtons()
 
     for (int i = 0; i < numHardwareButtons; i++)
     {
-        // Configure GPIO pin
-        pinMode(hardwareButtons[i].gpio, buttonActiveLow ? INPUT_PULLUP : INPUT_PULLDOWN);
+        // Configure GPIO pin using buttonGPIOs array
+        pinMode(buttonGPIOs[i], buttonActiveLow ? INPUT_PULLUP : INPUT_PULLDOWN);
 
         // Initialize button state
-        buttonStates[i].currentState = digitalRead(hardwareButtons[i].gpio);
+        buttonStates[i].currentState = digitalRead(buttonGPIOs[i]);
         buttonStates[i].lastState = buttonStates[i].currentState;
         buttonStates[i].pressed = false;
         buttonStates[i].longPressTriggered = false;
@@ -29,8 +30,10 @@ void initializeHardwareButtons()
         buttonStates[i].pressCount = 0;
         buttonStates[i].windowStartTime = 0;
 
+        // Get runtime configuration for logging
+        const RuntimeConfig& config = getRuntimeConfig();
         LOG_VERBOSE("BUTTONS", "Button %d: GPIO %d -> %s (short), %s (long)",
-                    i, hardwareButtons[i].gpio, hardwareButtons[i].shortEndpoint, hardwareButtons[i].longEndpoint);
+                    i, buttonGPIOs[i], config.buttonShortActions[i].c_str(), config.buttonLongActions[i].c_str());
     }
 
     // Feed watchdog after hardware button initialization
@@ -45,8 +48,8 @@ void checkHardwareButtons()
 
     for (int i = 0; i < numHardwareButtons; i++)
     {
-        // Read current state
-        bool reading = digitalRead(hardwareButtons[i].gpio);
+        // Read current state using buttonGPIOs array
+        bool reading = digitalRead(buttonGPIOs[i]);
 
         // Check if state changed (for debouncing)
         if (reading != buttonStates[i].lastState)
@@ -72,7 +75,9 @@ void checkHardwareButtons()
                     buttonStates[i].longPressTriggered = false;
                     buttonStates[i].pressStartTime = currentTime;
 
-                    LOG_VERBOSE("BUTTONS", "Button %d pressed: %s", i, hardwareButtons[i].shortEndpoint);
+                    // Get runtime configuration for logging
+                    const RuntimeConfig& config = getRuntimeConfig();
+                    LOG_VERBOSE("BUTTONS", "Button %d pressed: %s", i, config.buttonShortActions[i].c_str());
                 }
                 else if (!isPressed && buttonStates[i].pressed)
                 {
@@ -85,7 +90,9 @@ void checkHardwareButtons()
                     {
                         if (pressDuration < buttonLongPressMs)
                         {
-                            LOG_NOTICE("BUTTONS", "Button %d short press: %s", i, hardwareButtons[i].shortEndpoint);
+                            // Get runtime configuration for logging
+                            const RuntimeConfig& config = getRuntimeConfig();
+                            LOG_NOTICE("BUTTONS", "Button %d short press: %s", i, config.buttonShortActions[i].c_str());
                             handleButtonPress(i);
                         }
                     }
@@ -102,7 +109,9 @@ void checkHardwareButtons()
             if (pressDuration >= buttonLongPressMs)
             {
                 buttonStates[i].longPressTriggered = true;
-                LOG_NOTICE("BUTTONS", "Button %d long press: %s", i, hardwareButtons[i].longEndpoint);
+                // Get runtime configuration for logging
+                const RuntimeConfig& config = getRuntimeConfig();
+                LOG_NOTICE("BUTTONS", "Button %d long press: %s", i, config.buttonLongActions[i].c_str());
                 handleButtonLongPress(i);
             }
         }
@@ -156,8 +165,6 @@ void handleButtonPress(int buttonIndex)
         return;
     }
 
-    const ButtonConfig &button = hardwareButtons[buttonIndex];
-
     // Check rate limiting
     unsigned long currentTime = millis();
     if (isButtonRateLimited(buttonIndex, currentTime))
@@ -165,8 +172,12 @@ void handleButtonPress(int buttonIndex)
         return; // Rate limited, ignore this press
     }
 
-    LOG_VERBOSE("BUTTONS", "Triggering short press endpoint: %s", button.shortEndpoint);
-    triggerEndpointFromButton(button.shortEndpoint);
+    // Get runtime configuration
+    const RuntimeConfig& config = getRuntimeConfig();
+    const String& shortAction = config.buttonShortActions[buttonIndex];
+
+    LOG_VERBOSE("BUTTONS", "Triggering short press endpoint: %s", shortAction.c_str());
+    triggerEndpointFromButton(shortAction.c_str());
 }
 
 void handleButtonLongPress(int buttonIndex)
@@ -177,8 +188,6 @@ void handleButtonLongPress(int buttonIndex)
         return;
     }
 
-    const ButtonConfig &button = hardwareButtons[buttonIndex];
-
     // Check rate limiting
     unsigned long currentTime = millis();
     if (isButtonRateLimited(buttonIndex, currentTime))
@@ -186,8 +195,12 @@ void handleButtonLongPress(int buttonIndex)
         return; // Rate limited, ignore this press
     }
 
-    LOG_VERBOSE("BUTTONS", "Triggering long press endpoint: %s", button.longEndpoint);
-    triggerEndpointFromButton(button.longEndpoint);
+    // Get runtime configuration
+    const RuntimeConfig& config = getRuntimeConfig();
+    const String& longAction = config.buttonLongActions[buttonIndex];
+
+    LOG_VERBOSE("BUTTONS", "Triggering long press endpoint: %s", longAction.c_str());
+    triggerEndpointFromButton(longAction.c_str());
 }
 
 void triggerEndpointFromButton(const char *endpoint)
@@ -215,6 +228,10 @@ void triggerEndpointFromButton(const char *endpoint)
     {
         handlePrintTest();
     }
+    else if (strcmp(endpoint, "/test-print") == 0)
+    {
+        handlePrintTest(); // Same handler for both endpoint variations
+    }
     else if (strcmp(endpoint, "/unbidden-ink") == 0)
     {
         handleUnbiddenInk();
@@ -240,23 +257,29 @@ String getButtonConfigJson()
 {
     DynamicJsonDocument doc(jsonDocumentSize);
     JsonArray buttons = doc.createNestedArray("buttons");
+    
+    // Get runtime configuration
+    const RuntimeConfig& config = getRuntimeConfig();
 
     for (int i = 0; i < numHardwareButtons; i++)
     {
         JsonObject button = buttons.createNestedObject();
         button["index"] = i;
-        button["gpio"] = hardwareButtons[i].gpio;
-        button["shortEndpoint"] = hardwareButtons[i].shortEndpoint;
-        button["longEndpoint"] = hardwareButtons[i].longEndpoint;
+        button["gpio"] = buttonGPIOs[i];
+        button["short_endpoint"] = config.buttonShortActions[i];
+        button["long_endpoint"] = config.buttonLongActions[i];
 
         button["currentState"] = buttonStates[i].currentState;
         button["pressed"] = buttonStates[i].pressed;
         button["longPressTriggered"] = buttonStates[i].longPressTriggered;
     }
 
-    doc["activeLow"] = buttonActiveLow;
-    doc["debounceMs"] = buttonDebounceMs;
-    doc["longPressMs"] = buttonLongPressMs;
+    doc["num_buttons"] = numHardwareButtons;
+    doc["active_low"] = buttonActiveLow;
+    doc["debounce_ms"] = buttonDebounceMs;
+    doc["long_press_ms"] = buttonLongPressMs;
+    doc["min_interval_ms"] = buttonMinInterval;
+    doc["max_per_minute"] = buttonMaxPerMinute;
 
     String result;
     serializeJson(doc, result);

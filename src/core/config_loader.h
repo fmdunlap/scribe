@@ -39,6 +39,10 @@ struct RuntimeConfig {
     int unbiddenInkEndHour;
     int unbiddenInkFrequencyMinutes;
     String unbiddenInkPrompt;
+    
+    // Button Configuration (exactly 4 buttons)
+    String buttonShortActions[4]; // Short press actions for buttons 1-4
+    String buttonLongActions[4];  // Long press actions for buttons 1-4 (empty string = no action)
 };
 
 /**

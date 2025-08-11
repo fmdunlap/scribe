@@ -24,7 +24,7 @@ struct ButtonState
 };
 
 // Global button state array
-static ButtonState buttonStates[numHardwareButtons];
+static ButtonState buttonStates[4]; // Exactly 4 buttons
 
 /**
  * @brief Initialize hardware buttons

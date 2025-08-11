@@ -74,6 +74,27 @@ bool loadRuntimeConfig() {
     g_runtimeConfig.unbiddenInkFrequencyMinutes = unbiddenInk["frequencyMinutes"] | unbiddenInkFrequencyMinutes;
     g_runtimeConfig.unbiddenInkPrompt = unbiddenInk["prompt"] | "Generate a short, encouraging motivational message to help me stay focused and positive. Keep it brief, uplifting, and practical.";
     
+    // Load Button configuration (exactly 4 buttons)
+    JsonObject buttons = doc["buttons"];
+    if (buttons.isNull()) {
+        // Use defaults if buttons section is missing
+        g_runtimeConfig.buttonShortActions[0] = "/joke";
+        g_runtimeConfig.buttonShortActions[1] = "/riddle";
+        g_runtimeConfig.buttonShortActions[2] = "/quote";
+        g_runtimeConfig.buttonShortActions[3] = "/quiz";
+        g_runtimeConfig.buttonLongActions[0] = "/print-test";
+        g_runtimeConfig.buttonLongActions[1] = "";
+        g_runtimeConfig.buttonLongActions[2] = "";
+        g_runtimeConfig.buttonLongActions[3] = "";
+    } else {
+        for (int i = 0; i < 4; i++) {
+            String buttonKey = "button" + String(i + 1);
+            JsonObject button = buttons[buttonKey];
+            g_runtimeConfig.buttonShortActions[i] = button["shortAction"] | (i == 0 ? "/joke" : i == 1 ? "/riddle" : i == 2 ? "/quote" : "/quiz");
+            g_runtimeConfig.buttonLongActions[i] = button["longAction"] | (i == 0 ? "/print-test" : "");
+        }
+    }
+    
     g_configLoaded = true;
     LOG_NOTICE("CONFIG", "Configuration loaded from config.json successfully");
     return true;
@@ -101,6 +122,16 @@ void loadDefaultConfig() {
     g_runtimeConfig.unbiddenInkEndHour = unbiddenInkEndHour;
     g_runtimeConfig.unbiddenInkFrequencyMinutes = unbiddenInkFrequencyMinutes;
     g_runtimeConfig.unbiddenInkPrompt = "Generate a short, encouraging motivational message to help me stay focused and positive. Keep it brief, uplifting, and practical.";
+    
+    // Load default button configuration
+    g_runtimeConfig.buttonShortActions[0] = "/joke";
+    g_runtimeConfig.buttonShortActions[1] = "/riddle";
+    g_runtimeConfig.buttonShortActions[2] = "/quote";
+    g_runtimeConfig.buttonShortActions[3] = "/quiz";
+    g_runtimeConfig.buttonLongActions[0] = "/print-test";
+    g_runtimeConfig.buttonLongActions[1] = "";
+    g_runtimeConfig.buttonLongActions[2] = "";
+    g_runtimeConfig.buttonLongActions[3] = "";
     
     g_configLoaded = true;
     LOG_NOTICE("CONFIG", "Using default configuration from config.h");
@@ -173,6 +204,21 @@ bool createDefaultConfigFile() {
     unbiddenInk["endHour"] = unbiddenInkEndHour;
     unbiddenInk["frequencyMinutes"] = unbiddenInkFrequencyMinutes;
     unbiddenInk["prompt"] = "Generate a short, encouraging motivational message to help me stay focused and positive. Keep it brief, uplifting, and practical.";
+    
+    // Button Configuration (exactly 4 buttons)
+    JsonObject buttons = doc.createNestedObject("buttons");
+    JsonObject button1 = buttons.createNestedObject("button1");
+    button1["shortAction"] = "/joke";
+    button1["longAction"] = "/print-test";
+    JsonObject button2 = buttons.createNestedObject("button2");
+    button2["shortAction"] = "/riddle";
+    button2["longAction"] = "";
+    JsonObject button3 = buttons.createNestedObject("button3");
+    button3["shortAction"] = "/quote";
+    button3["longAction"] = "";
+    JsonObject button4 = buttons.createNestedObject("button4");
+    button4["shortAction"] = "/quiz";
+    button4["longAction"] = "";
     
     serializeJson(doc, configFile);
     configFile.close();

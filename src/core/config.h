@@ -89,27 +89,9 @@ static const int heatingDots = 10;      // Heating dots (7-15, lower = less powe
 static const int heatingTime = 150;     // Heating time (80-200ms)
 static const int heatingInterval = 250; // Heating interval (200-250ms)
 
-// Hardware button configuration
-struct ButtonConfig
-{
-    int gpio;                  // GPIO pin number (button connected to ground)
-    const char *shortEndpoint; // Web endpoint to trigger on short press (e.g., "/riddle", "/joke")
-    const char *longEndpoint;  // Web endpoint to trigger on long press (empty string = do nothing)
-};
-
-// Hardware button mapping - customize for your setup
-static const ButtonConfig hardwareButtons[] = {
-    // GPIO, Short Press Endpoint, Long Press Endpoint (use "" for no long press action)
-    {5, "/joke", "/test-print"}, // GPIO 5 -> joke (short press), test print (long press)
-    {6, "/riddle", ""},          // GPIO 6 -> riddle (short press only)
-    {7, "/quote", ""},           // GPIO 7 -> quote (short press only)
-    {8, "/quiz", ""},            // GPIO 8 -> quiz (short press only)
-    // Examples with long press:
-    // {9, "/print-test", "/quote"},  // GPIO 9 -> test print (short), quote (long)
-    // {10, "/custom", "/status"},    // GPIO 10 -> custom (short), status (long)
-};
-
-static const int numHardwareButtons = sizeof(hardwareButtons) / sizeof(hardwareButtons[0]);
+// Hardware button GPIO configuration (exactly 4 buttons supported)
+static const int buttonGPIOs[] = {5, 6, 7, 8}; // GPIO pins for buttons 1-4
+static const int numHardwareButtons = 4; // Exactly 4 buttons supported
 
 // Button hardware settings
 static const unsigned long buttonDebounceMs = 50;    // Debounce time in milliseconds
@@ -144,8 +126,8 @@ static const char *betterStackEndpoint = "https://s1451477.eu-nbg-2.betterstackd
 
 // Unbidden Ink (Pipedream) API configuration
 extern const bool enableUnbiddenInk;          // Enable/disable Unbidden Ink feature
-extern const char *unbiddenInkApiToken;       // ChatGPT API token
-extern const char *unbiddenInkApiEndpoint;    // ChatGPT API URL
+extern const char *unbiddenInkApiToken;       // Pipedream API token (Bearer prefix added automatically)
+extern const char *unbiddenInkApiEndpoint;    // Pipedream Unbidden Ink API URL
 extern const int unbiddenInkStartHour;        // Working hours start (24-hour format)
 extern const int unbiddenInkEndHour;          // Working hours end (24-hour format)
 extern const int unbiddenInkFrequencyMinutes; // Send 1 message in every X minute window

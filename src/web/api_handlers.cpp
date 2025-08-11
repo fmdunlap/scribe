@@ -10,6 +10,7 @@
 #include "api_handlers.h"
 #include "validation.h"
 #include "../core/config.h"
+#include "../core/config_loader.h"
 #include "../core/config_utils.h"
 #include "../core/logging.h"
 #include "../hardware/hardware_buttons.h"
@@ -154,12 +155,14 @@ void handleStatus()
     buttons["max_per_minute"] = buttonMaxPerMinute;
 
     JsonArray buttonArray = buttons.createNestedArray("buttons");
+    // Get runtime configuration for button actions
+    const RuntimeConfig& runtimeConfig = getRuntimeConfig();
     for (int i = 0; i < numHardwareButtons; i++)
     {
         JsonObject button = buttonArray.createNestedObject();
-        button["gpio"] = hardwareButtons[i].gpio;
-        button["short_endpoint"] = hardwareButtons[i].shortEndpoint;
-        button["long_endpoint"] = hardwareButtons[i].longEndpoint;
+        button["gpio"] = buttonGPIOs[i];
+        button["short_endpoint"] = runtimeConfig.buttonShortActions[i];
+        button["long_endpoint"] = runtimeConfig.buttonLongActions[i];
     }
 
     // Logging configuration
@@ -376,8 +379,8 @@ void handleConfigPost()
     }
 
     // Validate required top-level sections exist
-    const char* requiredSections[] = {"mqtt", "apis", "validation", "unbiddenInk"};
-    for (int i = 0; i < 4; i++)
+    const char* requiredSections[] = {"mqtt", "apis", "validation", "unbiddenInk", "buttons"};
+    for (int i = 0; i < 5; i++)
     {
         if (!doc.containsKey(requiredSections[i]))
         {
@@ -461,6 +464,62 @@ void handleConfigPost()
     {
         sendValidationError(ValidationResult(false, "Prompt required when Unbidden Ink is enabled"));
         return;
+    }
+
+    // Validate button configuration (exactly 4 buttons)
+    JsonObject buttons = doc["buttons"];
+    const char* buttonKeys[] = {"button1", "button2", "button3", "button4"};
+    const char* validActions[] = {"/joke", "/riddle", "/quote", "/quiz", "/print-test", "/unbidden-ink", ""};
+    
+    for (int i = 0; i < 4; i++)
+    {
+        if (!buttons.containsKey(buttonKeys[i]))
+        {
+            sendValidationError(ValidationResult(false, "Missing button configuration: " + String(buttonKeys[i])));
+            return;
+        }
+        
+        JsonObject button = buttons[buttonKeys[i]];
+        if (!button.containsKey("shortAction") || !button.containsKey("longAction"))
+        {
+            sendValidationError(ValidationResult(false, "Missing shortAction or longAction for " + String(buttonKeys[i])));
+            return;
+        }
+        
+        String shortAction = button["shortAction"];
+        String longAction = button["longAction"];
+        
+        // Validate shortAction (required, must be valid action)
+        bool validShortAction = false;
+        for (int j = 0; j < 6; j++) // Exclude empty string for short actions
+        {
+            if (shortAction == validActions[j])
+            {
+                validShortAction = true;
+                break;
+            }
+        }
+        if (!validShortAction)
+        {
+            sendValidationError(ValidationResult(false, "Invalid short action for " + String(buttonKeys[i]) + ": " + shortAction));
+            return;
+        }
+        
+        // Validate longAction (optional, can be empty or valid action)
+        bool validLongAction = false;
+        for (int j = 0; j < 7; j++) // Include empty string for long actions
+        {
+            if (longAction == validActions[j])
+            {
+                validLongAction = true;
+                break;
+            }
+        }
+        if (!validLongAction)
+        {
+            sendValidationError(ValidationResult(false, "Invalid long action for " + String(buttonKeys[i]) + ": " + longAction));
+            return;
+        }
     }
 
     // Save configuration to LittleFS

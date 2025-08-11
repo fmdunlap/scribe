@@ -164,6 +164,147 @@
                 </div>
             </div>
 
+            <!-- Button Configuration -->
+            <div class="bg-white dark:bg-gray-800 shadow-2xl rounded-3xl p-8 border border-gray-100 dark:border-gray-700">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-6 flex items-center space-x-2">
+                    <span class="text-3xl">🔘</span>
+                    <span>Button Configuration</span>
+                </h2>
+                <div class="space-y-6">
+                    <div class="text-sm text-gray-600 dark:text-gray-400 bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
+                        Configure exactly 4 hardware buttons. Choose different actions for short press and long press. Leave long press empty for no action.
+                    </div>
+                    
+                    <!-- Button 1 -->
+                    <div class="border border-gray-200 dark:border-gray-600 rounded-xl p-4">
+                        <h3 class="text-lg font-medium text-gray-800 dark:text-gray-100 mb-4">Button 1 (GPIO 5)</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <label for="button1-short" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Short Press Action:</label>
+                                <select id="button1-short" name="buttons.button1.shortAction" required
+                                    class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-700">
+                                    <option value="/joke">Joke</option>
+                                    <option value="/riddle">Riddle</option>
+                                    <option value="/quote">Quote</option>
+                                    <option value="/quiz">Quiz</option>
+                                    <option value="/print-test">Print Test</option>
+                                    <option value="/unbidden-ink">Unbidden Ink</option>
+                                </select>
+                            </div>
+                            <div class="space-y-2">
+                                <label for="button1-long" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Long Press Action:</label>
+                                <select id="button1-long" name="buttons.button1.longAction"
+                                    class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-700">
+                                    <option value="">None</option>
+                                    <option value="/joke">Joke</option>
+                                    <option value="/riddle">Riddle</option>
+                                    <option value="/quote">Quote</option>
+                                    <option value="/quiz">Quiz</option>
+                                    <option value="/print-test">Print Test</option>
+                                    <option value="/unbidden-ink">Unbidden Ink</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Button 2 -->
+                    <div class="border border-gray-200 dark:border-gray-600 rounded-xl p-4">
+                        <h3 class="text-lg font-medium text-gray-800 dark:text-gray-100 mb-4">Button 2 (GPIO 6)</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <label for="button2-short" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Short Press Action:</label>
+                                <select id="button2-short" name="buttons.button2.shortAction" required
+                                    class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-700">
+                                    <option value="/joke">Joke</option>
+                                    <option value="/riddle">Riddle</option>
+                                    <option value="/quote">Quote</option>
+                                    <option value="/quiz">Quiz</option>
+                                    <option value="/print-test">Print Test</option>
+                                    <option value="/unbidden-ink">Unbidden Ink</option>
+                                </select>
+                            </div>
+                            <div class="space-y-2">
+                                <label for="button2-long" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Long Press Action:</label>
+                                <select id="button2-long" name="buttons.button2.longAction"
+                                    class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-700">
+                                    <option value="">None</option>
+                                    <option value="/joke">Joke</option>
+                                    <option value="/riddle">Riddle</option>
+                                    <option value="/quote">Quote</option>
+                                    <option value="/quiz">Quiz</option>
+                                    <option value="/print-test">Print Test</option>
+                                    <option value="/unbidden-ink">Unbidden Ink</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Button 3 -->
+                    <div class="border border-gray-200 dark:border-gray-600 rounded-xl p-4">
+                        <h3 class="text-lg font-medium text-gray-800 dark:text-gray-100 mb-4">Button 3 (GPIO 7)</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <label for="button3-short" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Short Press Action:</label>
+                                <select id="button3-short" name="buttons.button3.shortAction" required
+                                    class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-700">
+                                    <option value="/joke">Joke</option>
+                                    <option value="/riddle">Riddle</option>
+                                    <option value="/quote">Quote</option>
+                                    <option value="/quiz">Quiz</option>
+                                    <option value="/print-test">Print Test</option>
+                                    <option value="/unbidden-ink">Unbidden Ink</option>
+                                </select>
+                            </div>
+                            <div class="space-y-2">
+                                <label for="button3-long" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Long Press Action:</label>
+                                <select id="button3-long" name="buttons.button3.longAction"
+                                    class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-700">
+                                    <option value="">None</option>
+                                    <option value="/joke">Joke</option>
+                                    <option value="/riddle">Riddle</option>
+                                    <option value="/quote">Quote</option>
+                                    <option value="/quiz">Quiz</option>
+                                    <option value="/print-test">Print Test</option>
+                                    <option value="/unbidden-ink">Unbidden Ink</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Button 4 -->
+                    <div class="border border-gray-200 dark:border-gray-600 rounded-xl p-4">
+                        <h3 class="text-lg font-medium text-gray-800 dark:text-gray-100 mb-4">Button 4 (GPIO 8)</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <label for="button4-short" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Short Press Action:</label>
+                                <select id="button4-short" name="buttons.button4.shortAction" required
+                                    class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-700">
+                                    <option value="/joke">Joke</option>
+                                    <option value="/riddle">Riddle</option>
+                                    <option value="/quote">Quote</option>
+                                    <option value="/quiz">Quiz</option>
+                                    <option value="/print-test">Print Test</option>
+                                    <option value="/unbidden-ink">Unbidden Ink</option>
+                                </select>
+                            </div>
+                            <div class="space-y-2">
+                                <label for="button4-long" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Long Press Action:</label>
+                                <select id="button4-long" name="buttons.button4.longAction"
+                                    class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-700">
+                                    <option value="">None</option>
+                                    <option value="/joke">Joke</option>
+                                    <option value="/riddle">Riddle</option>
+                                    <option value="/quote">Quote</option>
+                                    <option value="/quiz">Quiz</option>
+                                    <option value="/print-test">Print Test</option>
+                                    <option value="/unbidden-ink">Unbidden Ink</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Action Buttons -->
             <div class="flex space-x-4">
                 <button type="button" onclick="goBack()"

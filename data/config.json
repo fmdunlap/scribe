@@ -23,5 +23,23 @@
     "endHour": 16,
     "frequencyMinutes": 60,
     "prompt": "Generate a short, encouraging motivational message to help me stay focused and positive. Keep it brief, uplifting, and practical."
+  },
+  "buttons": {
+    "button1": {
+      "shortAction": "/joke",
+      "longAction": "/print-test"
+    },
+    "button2": {
+      "shortAction": "/riddle",
+      "longAction": ""
+    },
+    "button3": {
+      "shortAction": "/quote",
+      "longAction": ""
+    },
+    "button4": {
+      "shortAction": "/quiz",
+      "longAction": ""
+    }
   }
 }

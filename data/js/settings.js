@@ -54,6 +54,16 @@ function populateForm(config) {
     document.getElementById('end-hour').value = config.unbiddenInk?.endHour || 16;
     document.getElementById('frequency-minutes').value = config.unbiddenInk?.frequencyMinutes || 60;
     document.getElementById('unbidden-ink-prompt').value = config.unbiddenInk?.prompt || '';
+    
+    // Button Configuration
+    document.getElementById('button1-short').value = config.buttons?.button1?.shortAction || '/joke';
+    document.getElementById('button1-long').value = config.buttons?.button1?.longAction || '';
+    document.getElementById('button2-short').value = config.buttons?.button2?.shortAction || '/riddle';
+    document.getElementById('button2-long').value = config.buttons?.button2?.longAction || '';
+    document.getElementById('button3-short').value = config.buttons?.button3?.shortAction || '/quote';
+    document.getElementById('button3-long').value = config.buttons?.button3?.longAction || '';
+    document.getElementById('button4-short').value = config.buttons?.button4?.shortAction || '/quiz';
+    document.getElementById('button4-long').value = config.buttons?.button4?.longAction || '';
 }
 
 /**
@@ -85,6 +95,24 @@ function collectFormData() {
             endHour: parseInt(document.getElementById('end-hour').value),
             frequencyMinutes: parseInt(document.getElementById('frequency-minutes').value),
             prompt: document.getElementById('unbidden-ink-prompt').value
+        },
+        buttons: {
+            button1: {
+                shortAction: document.getElementById('button1-short').value,
+                longAction: document.getElementById('button1-long').value
+            },
+            button2: {
+                shortAction: document.getElementById('button2-short').value,
+                longAction: document.getElementById('button2-long').value
+            },
+            button3: {
+                shortAction: document.getElementById('button3-short').value,
+                longAction: document.getElementById('button3-long').value
+            },
+            button4: {
+                shortAction: document.getElementById('button4-short').value,
+                longAction: document.getElementById('button4-long').value
+            }
         }
     };
 }
