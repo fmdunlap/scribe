@@ -22,9 +22,9 @@
 #include "config.h"
 
 // Unbidden Ink (Pipedream) API configuration
-const bool enableUnbiddenInk = false;                                                                  // Enable/disable Unbidden Ink feature
+const bool enableUnbiddenInk = false;       // Enable/disable Unbidden Ink feature
 const char *unbiddenInkApiToken = "";       // Add your ChatGPT API token here or configure via web interface
 const char *unbiddenInkApiEndpoint = "";    // Add your ChatGPT API endpoint here or configure via web interface
-const int unbiddenInkStartHour = 10;                                                                  // Working hours start (24-hour format)
-const int unbiddenInkEndHour = 16;                                                                    // Working hours end (24-hour format)
-const int unbiddenInkFrequencyMinutes = 60;                                                           // Frequency in minutes between Unbidden Ink messages
+const int unbiddenInkStartHour = 10;        // Working hours start (24-hour format)
+const int unbiddenInkEndHour = 16;          // Working hours end (24-hour format)
+const int unbiddenInkFrequencyMinutes = 60; // Frequency in minutes between Unbidden Ink messages

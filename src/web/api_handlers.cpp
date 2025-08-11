@@ -156,7 +156,7 @@ void handleStatus()
 
     JsonArray buttonArray = buttons.createNestedArray("buttons");
     // Get runtime configuration for button actions
-    const RuntimeConfig& runtimeConfig = getRuntimeConfig();
+    const RuntimeConfig &runtimeConfig = getRuntimeConfig();
     for (int i = 0; i < numHardwareButtons; i++)
     {
         JsonObject button = buttonArray.createNestedObject();
@@ -327,7 +327,7 @@ void handleConfigGet()
     if (!configFile)
     {
         LOG_ERROR("WEB", "Failed to open config.json for reading");
-        
+
         DynamicJsonDocument errorResponse(256);
         errorResponse["success"] = false;
         errorResponse["error"] = "Failed to read configuration file";
@@ -379,7 +379,7 @@ void handleConfigPost()
     }
 
     // Validate required top-level sections exist
-    const char* requiredSections[] = {"mqtt", "apis", "validation", "unbiddenInk", "buttons"};
+    const char *requiredSections[] = {"mqtt", "apis", "validation", "unbiddenInk", "buttons"};
     for (int i = 0; i < 5; i++)
     {
         if (!doc.containsKey(requiredSections[i]))
@@ -391,7 +391,7 @@ void handleConfigPost()
 
     // Validate MQTT configuration
     JsonObject mqtt = doc["mqtt"];
-    if (!mqtt.containsKey("server") || !mqtt.containsKey("port") || 
+    if (!mqtt.containsKey("server") || !mqtt.containsKey("port") ||
         !mqtt.containsKey("username") || !mqtt.containsKey("password"))
     {
         sendValidationError(ValidationResult(false, "Missing required MQTT configuration fields"));
@@ -460,7 +460,7 @@ void handleConfigPost()
         return;
     }
 
-    if (enabled && (!unbiddenInk.containsKey("prompt") || String((const char*)unbiddenInk["prompt"]).length() == 0))
+    if (enabled && (!unbiddenInk.containsKey("prompt") || String((const char *)unbiddenInk["prompt"]).length() == 0))
     {
         sendValidationError(ValidationResult(false, "Prompt required when Unbidden Ink is enabled"));
         return;
@@ -468,9 +468,9 @@ void handleConfigPost()
 
     // Validate button configuration (exactly 4 buttons)
     JsonObject buttons = doc["buttons"];
-    const char* buttonKeys[] = {"button1", "button2", "button3", "button4"};
-    const char* validActions[] = {"/joke", "/riddle", "/quote", "/quiz", "/print-test", "/unbidden-ink", ""};
-    
+    const char *buttonKeys[] = {"button1", "button2", "button3", "button4"};
+    const char *validActions[] = {"/joke", "/riddle", "/quote", "/quiz", "/print-test", "/unbidden-ink", ""};
+
     for (int i = 0; i < 4; i++)
     {
         if (!buttons.containsKey(buttonKeys[i]))
@@ -478,17 +478,17 @@ void handleConfigPost()
             sendValidationError(ValidationResult(false, "Missing button configuration: " + String(buttonKeys[i])));
             return;
         }
-        
+
         JsonObject button = buttons[buttonKeys[i]];
         if (!button.containsKey("shortAction") || !button.containsKey("longAction"))
         {
             sendValidationError(ValidationResult(false, "Missing shortAction or longAction for " + String(buttonKeys[i])));
             return;
         }
-        
+
         String shortAction = button["shortAction"];
         String longAction = button["longAction"];
-        
+
         // Validate shortAction (required, must be valid action)
         bool validShortAction = false;
         for (int j = 0; j < 6; j++) // Exclude empty string for short actions
@@ -504,7 +504,7 @@ void handleConfigPost()
             sendValidationError(ValidationResult(false, "Invalid short action for " + String(buttonKeys[i]) + ": " + shortAction));
             return;
         }
-        
+
         // Validate longAction (optional, can be empty or valid action)
         bool validLongAction = false;
         for (int j = 0; j < 7; j++) // Include empty string for long actions
