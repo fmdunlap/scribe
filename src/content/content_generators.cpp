@@ -86,7 +86,8 @@ String generateRiddleContent()
         return "";
     }
 
-    String fullContent = "RIDDLE #" + String(target + 1) + "\n\n" + riddleText + "\n\n\n\n\n\n";
+    // Return raw content without RIDDLE header - header will be added at print time
+    String fullContent = "#" + String(target + 1) + "\n\n" + riddleText + "\n\n\n\n\n\n";
     fullContent += "Answer: " + reverseString(riddleAnswer);
 
     return fullContent;
@@ -108,8 +109,8 @@ String generateJokeContent(int timeoutMs)
             apiJoke.trim();
             if (apiJoke.length() > minJokeLength) // Ensure it's a real joke, not empty
             {
-                String fullContent = "JOKE\n\n" + apiJoke;
-                return fullContent;
+                // Return raw joke content without JOKE header - header will be added at print time
+                return apiJoke;
             }
         }
     }
@@ -143,8 +144,8 @@ String generateQuoteContent(int timeoutMs)
                 if (quoteText.length() > 0 && author.length() > 0)
                 {
                     String quote = "\"" + quoteText + "\"\n– " + author;
-                    String fullContent = "QUOTE\n\n" + quote;
-                    return fullContent;
+                    // Return raw quote content without QUOTE header - header will be added at print time
+                    return quote;
                 }
             }
         }
@@ -200,7 +201,8 @@ String generateQuizContent(int timeoutMs)
                         }
                     }
 
-                    String quiz = "QUIZ\n\n" + question + "\n";
+                    // Return raw quiz content without QUIZ header - header will be added at print time
+                    String quiz = question + "\n";
                     quiz += "A) " + options[0] + "\n";
                     quiz += "B) " + options[1] + "\n";
                     quiz += "C) " + options[2] + "\n";
@@ -253,8 +255,7 @@ String generateUnbiddenInkContent()
             if (apiMessage.length() > 0)
             {
                 LOG_VERBOSE("UNBIDDENINK", "Using API message: %s", apiMessage.c_str());
-                String fullContent = "UNBIDDEN INK\n\n" + apiMessage;
-                return fullContent;
+                return apiMessage; // Return raw content, header will be added by formatContentWithHeader()
             }
             else
             {
@@ -273,4 +274,10 @@ String generateUnbiddenInkContent()
         LOG_ERROR("UNBIDDENINK", "No response from Unbidden Ink API");
         return ""; // Return empty string to indicate failure
     }
+}
+
+String generatePokeContent()
+{
+    // Poke has no content, just the action header
+    return "";
 }

@@ -23,11 +23,20 @@
 #define WEB_SERVER_H
 
 #include <WebServer.h>
+#include <LittleFS.h>
 
 /**
  * @brief Initialize web server routes and handlers
  * @param maxChars Maximum characters allowed in a message
  */
 void setupWebServerRoutes(int maxChars);
+
+/**
+ * @brief Helper function to recursively list directory contents for debugging
+ * @param dir Directory file handle
+ * @param output String to append directory listing to
+ * @param level Indentation level for nested directories
+ */
+void listDirectory(File dir, String &output, int level);
 
 #endif // WEB_SERVER_H

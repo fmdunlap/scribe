@@ -29,39 +29,46 @@
  *
  * This module handles the generation of content for riddles, jokes, quotes,
  * and quiz questions. Content is sourced from local files and external APIs.
+ * Functions return raw content without headers - headers are added at print time.
  */
 
 /**
  * @brief Generate riddle content from local NDJSON file
- * @return String containing formatted riddle with answer
+ * @return String containing raw riddle with answer (no header)
  */
 String generateRiddleContent();
 
 /**
  * @brief Generate joke content from external API with fallback
  * @param timeoutMs Custom timeout in milliseconds (default: 5000)
- * @return String containing formatted joke
+ * @return String containing raw joke (no header)
  */
 String generateJokeContent(int timeoutMs = 5000);
 
 /**
  * @brief Generate quote content from external API with fallback
  * @param timeoutMs Custom timeout in milliseconds (default: 5000)
- * @return String containing formatted quote with attribution
+ * @return String containing raw quote with attribution (no header)
  */
 String generateQuoteContent(int timeoutMs = 5000);
 
 /**
  * @brief Generate quiz content from external API with fallback
  * @param timeoutMs Custom timeout in milliseconds (default: 5000)
- * @return String containing formatted multiple choice question with answer
+ * @return String containing raw multiple choice question with answer (no header)
  */
 String generateQuizContent(int timeoutMs = 5000);
 
 /**
  * @brief Generate AI content from Unbidden Ink API
- * @return String containing formatted Unbidden Ink content
+ * @return String containing raw Unbidden Ink content (no header)
  */
 String generateUnbiddenInkContent();
+
+/**
+ * @brief Generate poke content (empty content, just for notification)
+ * @return Empty string (poke has no content, just the action header)
+ */
+String generatePokeContent();
 
 #endif // CONTENT_GENERATORS_H

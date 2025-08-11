@@ -1,7 +1,6 @@
 #include "mqtt_handler.h"
 #include "../utils/time_utils.h"
 #include "../hardware/printer.h"
-#include "../content/content_handlers.h"
 #include "logging.h"
 #include "config_utils.h"
 #include <WiFi.h>
@@ -111,60 +110,8 @@ void handleMQTTMessage(String message)
         return;
     }
 
-    // Check if this is an endpoint-based action (like quick actions: /joke, /riddle, etc.)
-    if (doc.containsKey("endpoint"))
-    {
-        String endpoint = doc["endpoint"].as<String>();
-        LOG_VERBOSE("MQTT", "Processing endpoint action: %s", endpoint.c_str());
-
-        // Map endpoint strings to handler functions
-        bool success = false;
-        if (endpoint == "/riddle")
-        {
-            handleRiddle();
-            success = true;
-        }
-        else if (endpoint == "/joke")
-        {
-            handleJoke();
-            success = true;
-        }
-        else if (endpoint == "/quote")
-        {
-            handleQuote();
-            success = true;
-        }
-        else if (endpoint == "/quiz")
-        {
-            handleQuiz();
-            success = true;
-        }
-        else if (endpoint == "/print-test")
-        {
-            handlePrintTest();
-            success = true;
-        }
-        else if (endpoint == "/unbidden-ink")
-        {
-            handleUnbiddenInk();
-            success = true;
-        }
-        else
-        {
-            LOG_ERROR("MQTT", "Unknown endpoint: %s", endpoint.c_str());
-        }
-
-        if (success)
-        {
-            LOG_VERBOSE("MQTT", "Successfully processed endpoint: %s", endpoint.c_str());
-        }
-        else
-        {
-            LOG_ERROR("MQTT", "Failed to process endpoint: %s", endpoint.c_str());
-        }
-    }
-    // Handle simple text messages (legacy support)
-    else if (doc.containsKey("message"))
+    // Handle text messages (content should already be formatted with headers)
+    if (doc.containsKey("message"))
     {
         String printMessage = doc["message"].as<String>();
         String timestamp = getFormattedDateTime();
@@ -174,7 +121,7 @@ void handleMQTTMessage(String message)
     }
     else
     {
-        Serial.println("MQTT JSON missing 'endpoint' or 'message' field");
+        Serial.println("MQTT JSON missing 'message' field");
     }
 }
 

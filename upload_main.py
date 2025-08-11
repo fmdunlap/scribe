@@ -83,6 +83,85 @@ def reset_esp32_connection(port=None):
         print(f"⚠️  ESP32 reset failed (continuing anyway): {e}")
 
 
+def kill_vscode_tasks():
+    """Kill VS Code tasks that might be using serial ports"""
+    try:
+        print("🔄 Checking for VS Code tasks using serial ports...")
+
+        # Find VS Code processes
+        result = subprocess.run(
+            ["pgrep", "-f", "Visual Studio Code"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        if result.returncode == 0:
+            print("   Found VS Code running")
+
+            # More comprehensive process search
+            ps_result = subprocess.run(
+                ["ps", "-eo", "pid,ppid,command"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+            if ps_result.returncode == 0:
+                killed_processes = []
+
+                for line in ps_result.stdout.split("\n"):
+                    # Look for processes that are likely to be using serial ports
+                    if any(
+                        keyword in line.lower()
+                        for keyword in [
+                            "platformio.*monitor",
+                            "pio.*monitor",
+                            "device monitor",
+                            "serial monitor",
+                            "usbmodem",
+                            "cu.usb",
+                            "ttyusb",
+                            "platformio run.*monitor",
+                        ]
+                    ):
+                        parts = line.strip().split()
+                        if len(parts) >= 3 and parts[0].isdigit():
+                            pid = parts[0]
+                            if pid not in killed_processes:
+                                print(
+                                    f"   Killing serial task: {' '.join(parts[2:6])}... (PID: {pid})"
+                                )
+                                subprocess.run(["kill", "-TERM", pid], check=False)
+                                killed_processes.append(pid)
+
+                # Wait a moment, then force kill if necessary
+                if killed_processes:
+                    time.sleep(0.5)
+                    for pid in killed_processes:
+                        subprocess.run(["kill", "-9", pid], check=False)
+
+        # Also check for any orphaned platformio processes
+        pio_processes = subprocess.run(
+            ["pgrep", "-f", "platformio"], capture_output=True, text=True, check=False
+        )
+
+        if pio_processes.returncode == 0:
+            pids = pio_processes.stdout.strip().split("\n")
+            for pid in pids:
+                if pid:
+                    print(f"   Killing orphaned PlatformIO process: {pid}")
+                    subprocess.run(["kill", "-TERM", pid], check=False)
+                    time.sleep(0.1)
+                    subprocess.run(["kill", "-9", pid], check=False)
+
+        print("✅ VS Code task cleanup completed")
+        time.sleep(1.0)  # Give processes time to terminate
+
+    except (subprocess.SubprocessError, OSError) as e:
+        print(f"⚠️  VS Code task cleanup warning: {e}")
+
+
 def kill_serial_processes():
     """Kill any processes that might be holding serial ports"""
     try:
@@ -94,6 +173,11 @@ def kill_serial_processes():
             capture_output=True,
             check=False,  # Don't fail if no processes found
         )
+        subprocess.run(
+            ["pkill", "-f", "screen.*usbmodem"],
+            capture_output=True,
+            check=False,
+        )
 
         # Kill any minicom sessions
         subprocess.run(["pkill", "-f", "minicom"], capture_output=True, check=False)
@@ -102,11 +186,22 @@ def kill_serial_processes():
         subprocess.run(
             ["pkill", "-f", "pio.*monitor"], capture_output=True, check=False
         )
+        subprocess.run(
+            ["pkill", "-f", "platformio.*monitor"], capture_output=True, check=False
+        )
 
         # Kill any VS Code serial monitor extensions
         subprocess.run(
             ["pkill", "-f", "code.*serial"], capture_output=True, check=False
         )
+
+        # Kill any Python serial processes
+        subprocess.run(
+            ["pkill", "-f", "python.*serial"], capture_output=True, check=False
+        )
+
+        # Kill any processes using cu.usbmodem specifically
+        subprocess.run(["pkill", "-f", "cu.usbmodem"], capture_output=True, check=False)
 
         print("✅ Serial port cleanup completed")
         time.sleep(0.5)  # Brief delay for processes to terminate
@@ -195,6 +290,7 @@ def upload_filesystem_and_firmware(source, target, env):
 
     # Step 0.5: Prepare serial connections
     print("🔧 Preparing ESP32 connection...")
+    kill_vscode_tasks()  # Kill VS Code tasks first
     kill_serial_processes()
     reset_esp32_connection()
 
@@ -244,7 +340,7 @@ def upload_filesystem_and_firmware(source, target, env):
 
     # Step 3: Upload filesystem
     print("📁 Uploading filesystem...")
-    fs_result = env.Execute("pio run --target uploadfs")
+    fs_result = env.Execute("pio run --environment main --target uploadfs")
     if fs_result != 0:
         print("❌ Filesystem upload failed!")
         env.Exit(1)
@@ -252,24 +348,27 @@ def upload_filesystem_and_firmware(source, target, env):
     # Step 3.5: Reset connection before firmware upload
     print("🔄 Resetting connection for firmware upload...")
     time.sleep(1)  # Brief pause between uploads
+    kill_vscode_tasks()  # Additional VS Code task cleanup
     kill_serial_processes()  # Additional cleanup
     reset_esp32_connection()
 
-    # Step 4: Upload firmware
-    print("💾 Uploading firmware...")
-    fw_result = env.Execute("pio run --target upload")
+    # Step 4: Upload firmware and start monitoring
+    print("💾 Uploading firmware and starting monitor...")
+    fw_result = env.Execute(
+        "pio run --environment main --target upload --target monitor"
+    )
     if fw_result != 0:
         print("❌ Firmware upload failed!")
         env.Exit(1)
 
-    print("✅ Complete upload finished!")
+    print("✅ Complete upload finished and monitoring started!")
 
 
 # Add custom target
 env.AddCustomTarget(  # pylint: disable=undefined-variable
-    name="upload_all",
+    name="upload_main",
     dependencies=None,
     actions=[upload_filesystem_and_firmware],
-    title="Setup + Build CSS + Upload FS + Firmware",
-    description="Setup Python environment, build Tailwind CSS, then upload filesystem and firmware with ESP32 reset",
+    title="Python, CSS, Upload FS, Build & Upload Firmware, Monitor",
+    description="Setup Python environment, build Tailwind CSS, then upload filesystem and firmware with ESP32 reset, then monitor",
 )

@@ -37,7 +37,9 @@ enum ContentType
     JOKE,
     QUOTE,
     QUIZ,
-    PRINT_TEST
+    PRINT_TEST,
+    POKE,
+    USER_MESSAGE
 };
 
 /**
@@ -65,6 +67,12 @@ void handleContentGeneration(ContentType contentType)
     case PRINT_TEST:
         typeName = "print test";
         break;
+    case POKE:
+        typeName = "poke";
+        break;
+    case USER_MESSAGE:
+        typeName = "user message";
+        break;
     default:
         typeName = "unknown";
         break;
@@ -76,41 +84,113 @@ void handleContentGeneration(ContentType contentType)
     // since they only generate content and don't perform actions.
     // Rate limiting is applied to the actual delivery endpoints (/print-local, /mqtt-send)
 
+    // Get target parameter to determine if sender info should be included
+    String body = server.arg("plain");
+    String target = "local-direct"; // Default
+
+    if (body.length() > 0)
+    {
+        DynamicJsonDocument doc(1024);
+        DeserializationError error = deserializeJson(doc, body);
+        if (!error && doc.containsKey("target"))
+        {
+            target = doc["target"].as<String>();
+        }
+    }
+
+    // Determine if this is for MQTT (needs sender info) or local (no sender)
+    bool isForMQTT = (target != "local-direct");
+    String sender = isForMQTT ? String(deviceOwner) : "";
+
     // Generate content based on type
     String content;
+    String actionName;
     switch (contentType)
     {
     case RIDDLE:
         content = generateRiddleContent();
+        actionName = "RIDDLE";
         break;
     case JOKE:
         content = generateJokeContent();
+        actionName = "JOKE";
         break;
     case QUOTE:
         content = generateQuoteContent();
+        actionName = "QUOTE";
         break;
     case QUIZ:
         content = generateQuizContent();
+        actionName = "QUIZ";
         break;
     case PRINT_TEST:
     {
         String testContent = loadPrintTestContent();
-        content = "TEST PRINT\n\n" + testContent + "\n\n";
+        content = testContent + "\n\n";
+        actionName = "TEST PRINT";
+    }
+    break;
+    case POKE:
+        content = generatePokeContent();
+        actionName = "POKE";
+        break;
+    case USER_MESSAGE:
+    {
+        // Get and validate JSON body for user message input
+        if (body.length() == 0)
+        {
+            sendValidationError(ValidationResult(false, "No JSON body provided"));
+            return;
+        }
+
+        // Parse JSON (already parsed above, but parse again for user message field)
+        DynamicJsonDocument doc(1024);
+        DeserializationError error = deserializeJson(doc, body);
+        if (error)
+        {
+            sendValidationError(ValidationResult(false, "Invalid JSON format: " + String(error.c_str())));
+            return;
+        }
+
+        // Validate required message field
+        if (!doc.containsKey("message"))
+        {
+            sendValidationError(ValidationResult(false, "Missing required field 'message' in JSON"));
+            return;
+        }
+
+        String userMessage = doc["message"].as<String>();
+
+        // Validate message content
+        ValidationResult messageValidation = validateMessage(userMessage);
+        if (!messageValidation.isValid)
+        {
+            LOG_WARNING("WEB", "User message validation failed: %s", messageValidation.errorMessage.c_str());
+            sendValidationError(messageValidation);
+            return;
+        }
+
+        // Use the raw user message directly
+        content = userMessage;
+        actionName = "MESSAGE";
     }
     break;
     }
 
-    if (content.length() > 0)
+    if (content.length() > 0 || actionName == "POKE")
     {
-        // Return JSON with content only
+        // Format content with header and appropriate sender info
+        String formattedContent = formatContentWithHeader(actionName, content, sender);
+
+        // Return JSON with formatted content
         DynamicJsonDocument doc(2048);
-        doc["content"] = content;
+        doc["content"] = formattedContent;
 
         String response;
         serializeJson(doc, response);
 
         server.send(200, "application/json", response);
-        LOG_VERBOSE("WEB", "%s content generated successfully", typeName);
+        LOG_VERBOSE("WEB", "%s content generated successfully for target: %s", typeName, target.c_str());
     }
     else
     {
@@ -130,18 +210,23 @@ void handleJoke() { handleContentGeneration(JOKE); }
 void handleQuote() { handleContentGeneration(QUOTE); }
 void handleQuiz() { handleContentGeneration(QUIZ); }
 void handlePrintTest() { handleContentGeneration(PRINT_TEST); }
+void handlePoke() { handleContentGeneration(POKE); }
+void handleUserMessage() { handleContentGeneration(USER_MESSAGE); }
 
 void handleUnbiddenInk()
 {
     LOG_VERBOSE("WEB", "handleUnbiddenInk() called");
 
-    // Generate unbidden ink content only (same as other content endpoints)
+    // Generate unbidden ink content (now returns raw content)
     String content = generateUnbiddenInkContent();
 
     if (content.length() > 0)
     {
+        // Format with header (always local, so no sender info)
+        String formattedContent = formatContentWithHeader("UNBIDDEN INK", content, "");
+
         // Set up message for local printing (Unbidden Ink is always local-direct)
-        currentMessage.message = content;
+        currentMessage.message = formattedContent;
         currentMessage.timestamp = getFormattedDateTime();
         currentMessage.shouldPrintLocally = true;
 
@@ -171,7 +256,7 @@ void handleUnbiddenInk()
     }
 }
 
-void handleMessage()
+void handlePrintContent()
 {
     // Check rate limiting first
     if (isRateLimited())
@@ -225,7 +310,7 @@ void handleMessage()
         return;
     }
 
-    // Set up message data
+    // Set up message data - content should already be formatted with action headers
     currentMessage.message = message;
     currentMessage.timestamp = getFormattedDateTime();
 
@@ -261,10 +346,8 @@ void handleMessage()
 
         // Create JSON payload for MQTT
         DynamicJsonDocument payloadDoc(jsonDocumentSize);
-        payloadDoc["message"] = message;
+        payloadDoc["message"] = currentMessage.message;
         payloadDoc["timestamp"] = currentMessage.timestamp;
-        payloadDoc["sender"] = getMdnsHostname();
-
         String payload;
         serializeJson(payloadDoc, payload);
 
@@ -285,6 +368,23 @@ void handleMessage()
 // ========================================
 // UTILITY FUNCTIONS
 // ========================================
+
+/**
+ * @brief Format content with action header and optional sender info
+ * @param action The action name (JOKE, RIDDLE, MESSAGE, etc.)
+ * @param content The raw content
+ * @param sender Optional sender name (empty for local actions)
+ * @return Formatted string with header
+ */
+String formatContentWithHeader(const String &action, const String &content, const String &sender)
+{
+    String header = action;
+    if (sender.length() > 0)
+    {
+        header += " from " + sender;
+    }
+    return header + "\n\n" + content;
+}
 
 String loadPrintTestContent()
 {

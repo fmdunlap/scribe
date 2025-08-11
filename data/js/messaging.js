@@ -24,63 +24,58 @@ function handleSubmit(event) {
     return;
   }
   
-  sendMessage(printerTarget, message);
+  // Use the same 2-step pattern as quick actions
+  sendUserMessage(printerTarget, message);
 }
 
 /**
- * Helper function to get action colors and name
+ * Send user message using 2-step pattern (same as quick actions)
  */
-function getActionConfig(action) {
-  switch (action) {
-    case 'riddle':
-      return { colors: ['#f59e0b', '#d97706', '#fbbf24'], name: 'Riddle' }; // Amber
-    case 'joke':
-      return { colors: ['#10b981', '#059669', '#34d399'], name: 'Joke' }; // Emerald
-    case 'quote':
-      return { colors: ['#8b5cf6', '#7c3aed', '#a78bfa'], name: 'Quote' }; // Purple
-    case 'quiz':
-      return { colors: ['#f59e0b', '#d97706', '#fbbf24'], name: 'Quiz' }; // Amber
-    case 'print-test':
-      return { colors: ['#6b7280', '#4b5563', '#9ca3af'], name: 'Print Test' }; // Gray
-    case 'scribe-message':
-      return { colors: ['#8b5cf6', '#7c3aed', '#a78bfa'], name: 'Message' }; // Purple
-    default:
-      return { colors: ['#6b7280', '#4b5563', '#9ca3af'], name: 'Unknown' }; // Gray
-  }
-}
-
-/**
- * Send message using unified endpoint
- */
-function sendMessage(printerTarget, message, action = null) {
-  // Determine the appropriate endpoint and payload based on printer target
-  let endpoint, payload;
-  
-  if (printerTarget === 'local-direct') {
-    // Local printing - use print-local endpoint
-    endpoint = '/print-local';
-    payload = {
-      message: message
-    };
-  } else {
-    // MQTT printing (remote) - use mqtt-send endpoint
-    endpoint = '/mqtt-send';
-    payload = {
-      topic: printerTarget,
-      message: message
-    };
-  }
-
+function sendUserMessage(printerTarget, message) {
   // Get action config for display
-  const config = getActionConfig(action || 'scribe-message');
+  const config = getActionConfig('user-message');
   
   // Show confetti immediately
   triggerConfetti();
 
-  fetch(endpoint, {
+  // Step 1: Fetch content from user-message endpoint (adds MESSAGE prefix)
+  fetch('/user-message', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify({ message: message, target: printerTarget })
+  })
+  .then(response => {
+    if (response.ok) {
+      return response.json();
+    }
+    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+  })
+  .then(contentResult => {
+    if (!contentResult.content) {
+      throw new Error('No content received from server');
+    }
+    
+    // Step 2: Determine delivery endpoint based on printer target
+    let deliveryEndpoint;
+    let deliveryPayload;
+    
+    if (printerTarget === 'local-direct') {
+      deliveryEndpoint = '/print-local';
+      deliveryPayload = { message: contentResult.content };
+    } else {
+      deliveryEndpoint = '/mqtt-send';
+      deliveryPayload = { 
+        topic: printerTarget,
+        message: contentResult.content
+      };
+    }
+    
+    // Step 3: Send content to delivery endpoint
+    return fetch(deliveryEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(deliveryPayload)
+    });
   })
   .then(response => {
     if (response.ok) {
@@ -96,19 +91,51 @@ function sendMessage(printerTarget, message, action = null) {
     });
   })
   .then(result => {
-    // Show success message in a toast instead of full screen
-    showSuccessToast(`${config.name} scribed`);
-    
-    // Clear the message input for non-action messages
-    if (!action) {
-      document.getElementById('message-textarea').value = '';
-      updateCharacterCount('message-textarea', 'char-counter', MAX_CHARS);
+    if (result.success || result.status === 'success') {
+      // Clear the message text box for next input
+      const messageTextbox = document.getElementById('message-textarea') || document.querySelector('textarea[name="message"]');
+      if (messageTextbox) {
+        messageTextbox.value = '';
+        // Update character counter after clearing
+        updateCharacterCount('message-textarea', 'char-counter', MAX_CHARS);
+      }
+      
+      // Show success message in a toast/notification instead of full screen
+      showSuccessToast(`${config.name} scribed`);
+    } else {
+      throw new Error(result.error || result.message || 'Unknown error occurred');
     }
   })
   .catch(error => {
-    console.error('Error occurred:', error);
-    alert(`Failed to send message. Please try again.\n\nError: ${error.message}`);
+    console.error(`Failed to send ${config.name.toLowerCase()}:`, error);
+    alert(`Failed to send ${config.name.toLowerCase()}. Please try again.\n\nError: ${error.message}`);
   });
+}
+
+/**
+ * Helper function to get action colors and name
+ */
+function getActionConfig(action) {
+  switch (action) {
+    case 'riddle':
+      return { colors: ['#f59e0b', '#d97706', '#fbbf24'], name: 'Riddle' }; // Amber
+    case 'joke':
+      return { colors: ['#10b981', '#059669', '#34d399'], name: 'Joke' }; // Emerald
+    case 'quote':
+      return { colors: ['#8b5cf6', '#7c3aed', '#a78bfa'], name: 'Quote' }; // Purple
+    case 'quiz':
+      return { colors: ['#f59e0b', '#d97706', '#fbbf24'], name: 'Quiz' }; // Amber
+    case 'poke':
+      return { colors: ['#ec4899', '#be185d', '#f472b6'], name: 'Poke' }; // Pink
+    case 'print-test':
+      return { colors: ['#6b7280', '#4b5563', '#9ca3af'], name: 'Print Test' }; // Gray
+    case 'user-message':
+      return { colors: ['#3b82f6', '#1d4ed8', '#60a5fa'], name: 'Message' }; // Blue
+    case 'scribe-message':
+      return { colors: ['#8b5cf6', '#7c3aed', '#a78bfa'], name: 'Message' }; // Purple (legacy)
+    default:
+      return { colors: ['#6b7280', '#4b5563', '#9ca3af'], name: 'Unknown' }; // Gray
+  }
 }
 
 /**
@@ -132,6 +159,9 @@ function sendQuickAction(action) {
     case 'quiz':
       contentEndpoint = '/quiz';
       break;
+    case 'poke':
+      contentEndpoint = '/poke';
+      break;
     case 'print-test':
       contentEndpoint = '/print-test';
       break;
@@ -151,7 +181,7 @@ function sendQuickAction(action) {
   fetch(contentEndpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({}) // Content endpoints no longer need printer parameter
+    body: JSON.stringify({ target: printerTarget }) // Pass target to content generation
   })
   .then(response => {
     if (response.ok) {

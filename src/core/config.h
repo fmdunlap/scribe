@@ -91,7 +91,7 @@ static const int heatingInterval = 250; // Heating interval (200-250ms)
 
 // Hardware button GPIO configuration (exactly 4 buttons supported)
 static const int buttonGPIOs[] = {5, 6, 7, 8}; // GPIO pins for buttons 1-4
-static const int numHardwareButtons = 4; // Exactly 4 buttons supported
+static const int numHardwareButtons = 4;       // Exactly 4 buttons supported
 
 // Button hardware settings
 static const unsigned long buttonDebounceMs = 50;    // Debounce time in milliseconds
