@@ -25,7 +25,9 @@
 #include "../content/content_handlers.h"
 #include "api_handlers.h"
 #include "../core/shared_types.h"
+#include "../core/logging.h"
 #include <LittleFS.h>
+#include <functional>
 
 // External variable declarations
 extern WebServer server;
@@ -33,28 +35,41 @@ extern WebServer server;
 // Global message storage for printing
 Message currentMessage = {"", "", false};
 
+// Helper function to create static file handlers with logging
+std::function<void()> createStaticHandler(const String &filePath, const String &contentType)
+{
+    return [filePath, contentType]()
+    {
+        if (!serveFileFromLittleFS(filePath, contentType))
+        {
+            LOG_ERROR("WEB", "Failed to serve %s", filePath.c_str());
+        }
+        else
+        {
+            LOG_VERBOSE("WEB", "Served %s successfully", filePath.c_str());
+        }
+    };
+}
+
 void setupWebServerRoutes(int maxChars)
 {
     // Store the maxChars value for validation
     setMaxCharacters(maxChars);
 
-    // Static file handlers
-    server.serveStatic("/", LittleFS, "/html/index.html");
-
-    // Generic static file serving from LittleFS
-    server.serveStatic("/css/", LittleFS, "/css/");
-    server.serveStatic("/js/", LittleFS, "/js/");
-    server.serveStatic("/html/", LittleFS, "/html/");
-    server.serveStatic("/favicon.ico", LittleFS, "/favicon.ico");
-    server.serveStatic("/diagnostics.html", LittleFS, "/html/diagnostics.html");
+    // Static file handlers (serveStatic has strange content length zero log errors)
+    server.on("/", HTTP_GET, createStaticHandler("/html/index.html", "text/html"));
+    server.on("/favicon.ico", HTTP_GET, createStaticHandler("/favicon.ico", "image/x-icon"));
+    server.on("/diagnostics.html", HTTP_GET, createStaticHandler("/html/diagnostics.html", "text/html"));
+    server.on("/css/tailwind.css", HTTP_GET, createStaticHandler("/css/tailwind.css", "text/css"));
+    server.on("/js/app.min.js", HTTP_GET, createStaticHandler("/js/app.min.js", "application/javascript"));
+    server.on("/js/app.min.js.map", HTTP_GET, createStaticHandler("/js/app.min.js.map", "application/json"));
 
     // Configuration endpoint for JavaScript
     server.on("/config", HTTP_GET, handleConfig);
 
     // Form submission handlers
-    server.on("/print-local", HTTP_POST, handleMessage);
-    server.on("/print-local", HTTP_GET, handleMessage);
-    server.on("/scribe-message", HTTP_POST, handleMessage);
+    server.on("/print-local", HTTP_POST, handlePrintContent);
+    server.on("/print-local", HTTP_GET, handlePrintContent);
 
     // Content generation endpoints
     server.on("/print-test", HTTP_POST, handlePrintTest);
@@ -64,6 +79,7 @@ void setupWebServerRoutes(int maxChars)
     server.on("/quiz", HTTP_POST, handleQuiz);
     server.on("/poke", HTTP_POST, handlePoke);
     server.on("/unbidden-ink", HTTP_POST, handleUnbiddenInk);
+    server.on("/user-message", HTTP_POST, handleUserMessage);
 
     // API endpoints
     server.on("/status", HTTP_GET, handleStatus);
@@ -73,7 +89,8 @@ void setupWebServerRoutes(int maxChars)
     server.on("/unbiddenink-settings", HTTP_POST, handleUnbiddenInkSettingsPost);
 
     // Debug endpoint to list LittleFS contents
-    server.on("/debug/filesystem", HTTP_GET, []() {
+    server.on("/debug/filesystem", HTTP_GET, []()
+              {
         String output = "LittleFS Debug:\n\nTotal space: " + String(LittleFS.totalBytes()) + " bytes\n";
         output += "Used space: " + String(LittleFS.usedBytes()) + " bytes\n";
         output += "Free space: " + String(LittleFS.totalBytes() - LittleFS.usedBytes()) + " bytes\n\n";
@@ -86,30 +103,36 @@ void setupWebServerRoutes(int maxChars)
             listDirectory(root, output, 0);
         }
         
-        server.send(200, "text/plain", output);
-    });
+        server.send(200, "text/plain", output); });
 
     // Handle 404
     server.onNotFound(handleNotFound);
 }
 
 // Helper function to recursively list directory contents
-void listDirectory(File dir, String &output, int level) {
-    while (true) {
+void listDirectory(File dir, String &output, int level)
+{
+    while (true)
+    {
         File entry = dir.openNextFile();
-        if (!entry) {
+        if (!entry)
+        {
             break;
         }
-        
+
         // Add indentation
-        for (int i = 0; i < level; i++) {
+        for (int i = 0; i < level; i++)
+        {
             output += "  ";
         }
-        
-        if (entry.isDirectory()) {
+
+        if (entry.isDirectory())
+        {
             output += "[DIR] " + String(entry.name()) + "/\n";
             listDirectory(entry, output, level + 1);
-        } else {
+        }
+        else
+        {
             output += "[FILE] " + String(entry.name()) + " (" + String(entry.size()) + " bytes)\n";
         }
         entry.close();
