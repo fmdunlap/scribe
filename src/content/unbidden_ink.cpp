@@ -21,6 +21,7 @@
 
 #include "unbidden_ink.h"
 #include "../core/config.h"
+#include "../core/config_loader.h"
 #include "../utils/time_utils.h"
 #include "../core/logging.h"
 #include "../web/web_server.h"
@@ -35,44 +36,19 @@ static unsigned long nextUnbiddenInkTime = 0;
 // Dynamic settings instance
 static UnbiddenInkSettings currentSettings;
 
-// Load settings from file or use config defaults
+// Load settings from the runtime configuration system
 void loadUnbiddenInkSettings()
 {
-    File settingsFile = LittleFS.open("/unbidden_ink_settings.json", "r");
-    if (settingsFile)
-    {
-        DynamicJsonDocument doc(1024); // Increased size for prompt field
-        DeserializationError error = deserializeJson(doc, settingsFile);
-        settingsFile.close();
-
-        if (!error)
-        {
-            // Load settings from file
-            currentSettings.enabled = doc["enabled"] | enableUnbiddenInk;
-            currentSettings.prompt = doc["prompt"] | DEFAULT_MOTIVATION_PROMPT;
-            currentSettings.startHour = doc["startHour"] | unbiddenInkStartHour;
-            currentSettings.endHour = doc["endHour"] | unbiddenInkEndHour;
-            currentSettings.frequencyMinutes = doc["frequencyMinutes"] | unbiddenInkFrequencyMinutes;
-
-            LOG_VERBOSE("UNBIDDENINK", "Loaded settings from file");
-            return;
-        }
-        else
-        {
-            LOG_WARNING("UNBIDDENINK", "Failed to parse settings file, using config defaults");
-        }
-    }
-    else
-    {
-        LOG_VERBOSE("UNBIDDENINK", "No settings file found, using config defaults");
-    }
-
-    // Use config defaults
-    currentSettings.enabled = enableUnbiddenInk;
-    currentSettings.prompt = DEFAULT_MOTIVATION_PROMPT;
-    currentSettings.startHour = unbiddenInkStartHour;
-    currentSettings.endHour = unbiddenInkEndHour;
-    currentSettings.frequencyMinutes = unbiddenInkFrequencyMinutes;
+    const RuntimeConfig& config = getRuntimeConfig();
+    
+    // Use configuration from the main config system
+    currentSettings.enabled = config.unbiddenInkEnabled;
+    currentSettings.prompt = config.unbiddenInkPrompt.c_str();
+    currentSettings.startHour = config.unbiddenInkStartHour;
+    currentSettings.endHour = config.unbiddenInkEndHour;
+    currentSettings.frequencyMinutes = config.unbiddenInkFrequencyMinutes;
+    
+    LOG_VERBOSE("UNBIDDENINK", "Loaded settings from runtime configuration");
 }
 
 void initializeUnbiddenInk()

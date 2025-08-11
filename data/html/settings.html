@@ -75,31 +75,6 @@
                 </div>
             </div>
 
-            <!-- Printer Configuration -->
-            <div class="bg-white dark:bg-gray-800 shadow-2xl rounded-3xl p-8 border border-gray-100 dark:border-gray-700">
-                <h2 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-6 flex items-center space-x-2">
-                    <span class="text-3xl">🖨️</span>
-                    <span>Printer Configuration</span>
-                </h2>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div class="space-y-2">
-                        <label for="heating-dots" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Heating Dots (1-20):</label>
-                        <input type="number" id="heating-dots" name="printer.heatingDots" min="1" max="20" required
-                            class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-700">
-                    </div>
-                    <div class="space-y-2">
-                        <label for="heating-time" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Heating Time (50-300ms):</label>
-                        <input type="number" id="heating-time" name="printer.heatingTime" min="50" max="300" required
-                            class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-700">
-                    </div>
-                    <div class="space-y-2">
-                        <label for="heating-interval" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Heating Interval (100-500ms):</label>
-                        <input type="number" id="heating-interval" name="printer.heatingInterval" min="100" max="500" required
-                            class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-700">
-                    </div>
-                </div>
-            </div>
-
             <!-- API Configuration -->
             <div class="bg-white dark:bg-gray-800 shadow-2xl rounded-3xl p-8 border border-gray-100 dark:border-gray-700">
                 <h2 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-6 flex items-center space-x-2">
@@ -122,53 +97,15 @@
                         <input type="url" id="trivia-api" name="apis.triviaAPI" required
                             class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-700">
                     </div>
-                </div>
-            </div>
-
-            <!-- Logging Configuration -->
-            <div class="bg-white dark:bg-gray-800 shadow-2xl rounded-3xl p-8 border border-gray-100 dark:border-gray-700">
-                <h2 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-6 flex items-center space-x-2">
-                    <span class="text-3xl">📝</span>
-                    <span>Logging Configuration</span>
-                </h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="space-y-2">
-                        <label for="log-level" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Log Level:</label>
-                        <select id="log-level" name="logging.level" required
+                        <label for="chatgpt-api-endpoint" class="block text-sm font-medium text-gray-700 dark:text-gray-300">ChatGPT API Endpoint:</label>
+                        <input type="url" id="chatgpt-api-endpoint" name="apis.chatgptApiEndpoint" required
                             class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-700">
-                            <option value="0">Silent</option>
-                            <option value="1">Fatal</option>
-                            <option value="2">Error</option>
-                            <option value="3">Warning</option>
-                            <option value="4">Notice</option>
-                            <option value="5">Trace</option>
-                            <option value="6">Verbose</option>
-                        </select>
                     </div>
-                    <div class="space-y-4">
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Log Destinations:</label>
-                        <div class="space-y-3">
-                            <label class="flex items-center">
-                                <input type="checkbox" id="serial-logging" name="logging.serialEnabled"
-                                    class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
-                                <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Serial Console</span>
-                            </label>
-                            <label class="flex items-center">
-                                <input type="checkbox" id="file-logging" name="logging.fileEnabled"
-                                    class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
-                                <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">File Logging</span>
-                            </label>
-                            <label class="flex items-center">
-                                <input type="checkbox" id="mqtt-logging" name="logging.mqttEnabled"
-                                    class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
-                                <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">MQTT Logging</span>
-                            </label>
-                            <label class="flex items-center">
-                                <input type="checkbox" id="betterstack-logging" name="logging.betterStackEnabled"
-                                    class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
-                                <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">BetterStack Logging</span>
-                            </label>
-                        </div>
+                    <div class="space-y-2">
+                        <label for="chatgpt-api-token" class="block text-sm font-medium text-gray-700 dark:text-gray-300">ChatGPT API Token:</label>
+                        <input type="password" id="chatgpt-api-token" name="apis.chatgptApiToken" required
+                            class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-700">
                     </div>
                 </div>
             </div>
@@ -179,15 +116,10 @@
                     <span class="text-3xl">✅</span>
                     <span>Validation Configuration</span>
                 </h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-6">
                     <div class="space-y-2">
                         <label for="max-characters" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Max Message Characters (100-5000):</label>
                         <input type="number" id="max-characters" name="validation.maxCharacters" min="100" max="5000" required
-                            class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-700">
-                    </div>
-                    <div class="space-y-2">
-                        <label for="max-prompt-characters" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Max Prompt Characters (50-2000):</label>
-                        <input type="number" id="max-prompt-characters" name="validation.maxPromptCharacters" min="50" max="2000" required
                             class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-700">
                     </div>
                 </div>

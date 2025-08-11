@@ -38,26 +38,15 @@ function populateForm(config) {
     document.getElementById('mqtt-username').value = config.mqtt?.username || '';
     document.getElementById('mqtt-password').value = config.mqtt?.password || '';
     
-    // Printer Configuration
-    document.getElementById('heating-dots').value = config.printer?.heatingDots || 10;
-    document.getElementById('heating-time').value = config.printer?.heatingTime || 150;
-    document.getElementById('heating-interval').value = config.printer?.heatingInterval || 250;
-    
     // API Configuration
     document.getElementById('joke-api').value = config.apis?.jokeAPI || '';
     document.getElementById('quote-api').value = config.apis?.quoteAPI || '';
     document.getElementById('trivia-api').value = config.apis?.triviaAPI || '';
+    document.getElementById('chatgpt-api-endpoint').value = config.apis?.chatgptApiEndpoint || '';
+    document.getElementById('chatgpt-api-token').value = config.apis?.chatgptApiToken || '';
     
-    // Logging Configuration
-    document.getElementById('log-level').value = config.logging?.level || 4;
-    document.getElementById('serial-logging').checked = config.logging?.serialEnabled || false;
-    document.getElementById('file-logging').checked = config.logging?.fileEnabled || false;
-    document.getElementById('mqtt-logging').checked = config.logging?.mqttEnabled || false;
-    document.getElementById('betterstack-logging').checked = config.logging?.betterStackEnabled || false;
-    
-    // Validation Configuration
+    // Validation Configuration (only maxCharacters)
     document.getElementById('max-characters').value = config.validation?.maxCharacters || 1000;
-    document.getElementById('max-prompt-characters').value = config.validation?.maxPromptCharacters || 500;
     
     // Unbidden Ink Configuration
     document.getElementById('unbidden-ink-enabled').checked = config.unbiddenInk?.enabled || false;
@@ -78,41 +67,17 @@ function collectFormData() {
             username: document.getElementById('mqtt-username').value,
             password: document.getElementById('mqtt-password').value
         },
-        printer: {
-            heatingDots: parseInt(document.getElementById('heating-dots').value),
-            heatingTime: parseInt(document.getElementById('heating-time').value),
-            heatingInterval: parseInt(document.getElementById('heating-interval').value)
-        },
         apis: {
             jokeAPI: document.getElementById('joke-api').value,
             quoteAPI: document.getElementById('quote-api').value,
             triviaAPI: document.getElementById('trivia-api').value,
             betterStackToken: currentConfig.apis?.betterStackToken || '',
             betterStackEndpoint: currentConfig.apis?.betterStackEndpoint || '',
-            unbiddenInkApiToken: currentConfig.apis?.unbiddenInkApiToken || '',
-            unbiddenInkApiEndpoint: currentConfig.apis?.unbiddenInkApiEndpoint || ''
-        },
-        logging: {
-            level: parseInt(document.getElementById('log-level').value),
-            serialEnabled: document.getElementById('serial-logging').checked,
-            fileEnabled: document.getElementById('file-logging').checked,
-            mqttEnabled: document.getElementById('mqtt-logging').checked,
-            betterStackEnabled: document.getElementById('betterstack-logging').checked,
-            mqttLogTopic: currentConfig.logging?.mqttLogTopic || 'scribe/log',
-            logFileName: currentConfig.logging?.logFileName || '/logs/scribe.log',
-            maxLogFileSize: currentConfig.logging?.maxLogFileSize || 100000
-        },
-        rateLimiting: {
-            minRequestInterval: currentConfig.rateLimiting?.minRequestInterval || 100,
-            maxRequestsPerMinute: currentConfig.rateLimiting?.maxRequestsPerMinute || 60,
-            rateLimitWindowMs: currentConfig.rateLimiting?.rateLimitWindowMs || 60000
+            chatgptApiToken: document.getElementById('chatgpt-api-token').value,
+            chatgptApiEndpoint: document.getElementById('chatgpt-api-endpoint').value
         },
         validation: {
-            maxCharacters: parseInt(document.getElementById('max-characters').value),
-            maxPromptCharacters: parseInt(document.getElementById('max-prompt-characters').value),
-            maxControlCharPercent: currentConfig.validation?.maxControlCharPercent || 10,
-            maxJsonPayloadSize: currentConfig.validation?.maxJsonPayloadSize || 8192,
-            minJokeLength: currentConfig.validation?.minJokeLength || 10
+            maxCharacters: parseInt(document.getElementById('max-characters').value)
         },
         unbiddenInk: {
             enabled: document.getElementById('unbidden-ink-enabled').checked,
